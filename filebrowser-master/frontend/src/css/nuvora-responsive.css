@@ -1,0 +1,104 @@
+/* NUVORA — Phase 7: responsive and touch-first refinements.
+   This layer intentionally overrides presentation only; no API or permission logic. */
+:root {
+  --nv-mobile-gutter: clamp(12px, 3.5vw, 24px);
+  --nv-touch-target: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+img, video, canvas, iframe { max-width: 100%; }
+button, a, input, select, textarea { touch-action: manipulation; }
+button, .action, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--nv-accent, #60A5FA); outline-offset: 2px; }
+
+/* Tablet and compact laptop */
+@media (max-width: 1024px) {
+  :root { --nv-sidebar-width: 224px; --nv-header-height: 64px; }
+  .nuvora-header { padding-inline: 18px; gap: 12px; }
+  .nuvora-header__brand { min-width: 170px; }
+  main { min-width: 0; }
+}
+
+/* Phones and small tablets: retain the existing drawer interaction. */
+@media (max-width: 736px) {
+  :root { --nv-header-height: 58px; }
+  body { padding-bottom: max(5em, env(safe-area-inset-bottom)); }
+  .nuvora-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    height: var(--nv-header-height);
+    padding: 0 var(--nv-mobile-gutter);
+    padding-top: env(safe-area-inset-top);
+  }
+  .nuvora-header__brand { min-width: 0; font-size: 1.05rem; }
+  .nuvora-header__mark { width: 32px; height: 32px; }
+  .nuvora-sidebar {
+    top: 0;
+    height: 100dvh;
+    height: 100vh;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .nuvora-sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, .48);
+    backdrop-filter: blur(2px);
+  }
+  .nuvora-sidebar .nuvora-nav-item,
+  .nuvora-user,
+  header button,
+  header .action { min-height: var(--nv-touch-target); }
+  main {
+    width: calc(100% - (2 * var(--nv-mobile-gutter)));
+    max-width: none;
+    margin-inline: var(--nv-mobile-gutter);
+    min-width: 0;
+  }
+  #listing { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #listing.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(142px, 42vw), 1fr)); gap: 10px; }
+  #listing.list .item:not(.header) { min-height: 54px; }
+  #file-selection {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 560px;
+    padding: 8px;
+    border: 1px solid var(--nv-border, #E5E7EB);
+    border-radius: 14px;
+  }
+  #file-selection .action { min-width: var(--nv-touch-target); min-height: var(--nv-touch-target); }
+  .breadcrumbs { max-width: 100%; overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+  #search.active { position: fixed; top: var(--nv-header-height); left: 0; right: 0; z-index: 1002; padding: 10px var(--nv-mobile-gutter); background: var(--nv-surface, #fff); box-shadow: 0 8px 18px rgba(15,23,42,.08); }
+  input, select, textarea { max-width: 100%; font-size: 16px; }
+}
+
+@media (max-width: 450px) {
+  :root { --nv-mobile-gutter: 12px; }
+  .nuvora-header { gap: 8px; }
+  .nuvora-header__brand small { display: none; }
+  main { margin-inline: var(--nv-mobile-gutter); width: calc(100% - 24px); }
+  #listing.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #listing.list .item:not(.header) .modified,
+  #listing.list .item:not(.header) .size { display: none; }
+  #listing.list .item:not(.header) .name { width: 100%; min-width: 0; }
+  #listing.list .item.header { display: none; }
+  .nuvora-sidebar { width: min( min(18rem, 86vw), 320px); }
+}
+
+/* Landscape phones and short viewports */
+@media (max-width: 900px) and (orientation: landscape) {
+  .nuvora-sidebar { overflow-y: auto; }
+  .nuvora-sidebar__spacer { min-height: 8px; }
+}
+
+/* Respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

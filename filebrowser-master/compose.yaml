@@ -1,0 +1,33 @@
+# NUVORA — arranque com Docker
+#
+#   docker compose up -d --build
+#   abrir http://localhost:8080
+#
+# Na primeira execução é criado o utilizador "admin" com uma palavra-passe
+# aleatória, mostrada nos registos:  docker compose logs nuvora
+#
+# Os ficheiros geridos ficam em ./dados (montado em /srv).
+
+name: nuvora
+
+services:
+  nuvora:
+    container_name: nuvora
+    build:
+      context: .
+      args:
+        VERSION: ${NUVORA_VERSION:-dev}
+    image: nuvora:local
+    restart: unless-stopped
+    ports:
+      - "${NUVORA_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./dados:/srv
+      - nuvora-config:/config
+      - nuvora-database:/database
+    environment:
+      - TZ=Europe/Lisbon
+
+volumes:
+  nuvora-config:
+  nuvora-database:

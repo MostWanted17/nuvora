@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 140" role="img" aria-label="NUVORA">
+  <rect x="10" y="22" width="96" height="96" rx="24" fill="#004AC6"/>
+  <g transform="translate(10 22) scale(2)">
+    <path d="M15.2 35.5h19.1a9.2 9.2 0 0 0 1.1-18.3A13.1 13.1 0 0 0 10.2 20a8 8 0 0 0 5 15.5Z" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17.5 25.5h13.2a2 2 0 0 1 2 2v9H15.5v-9a2 2 0 0 1 2-2Z" fill="#fff"/>
+  </g>
+  <text x="130" y="86" font-family="Mulish, Arial, sans-serif" font-size="58" font-weight="700" letter-spacing="-1" fill="#191B23">NUVORA</text>
+  <text x="133" y="114" font-family="Radio Canada Big, Arial, sans-serif" font-size="18" fill="#434655">Gestão de ficheiros na nuvem</text>
+</svg>

@@ -1,0 +1,190 @@
+/* NUVORA Phase 5 — advanced file experiences (additive overrides) */
+:root {
+  --nuvora-primary: #004ac6;
+  --nuvora-primary-hover: #003da5;
+  --nuvora-surface: var(--surface, #ffffff);
+  --nuvora-border: var(--border, #e5e7eb);
+}
+
+/* Preview workspace */
+#previewer {
+  background: var(--background, #f8fafc);
+}
+#previewer header {
+  min-height: 64px;
+  padding-inline: clamp(12px, 2vw, 28px);
+  background: var(--surfacePrimary, #fff);
+  border-bottom: 1px solid var(--nuvora-border);
+  box-shadow: 0 2px 10px rgb(15 23 42 / 4%);
+}
+#previewer header > title {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+#previewer .preview {
+  padding: clamp(12px, 2vw, 28px);
+  gap: 16px;
+}
+#previewer .preview .pdf {
+  width: min(100%, 1100px);
+  min-height: calc(100vh - 112px);
+  margin-inline: auto;
+  border: 1px solid var(--nuvora-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgb(15 23 42 / 8%);
+}
+#previewer .preview audio {
+  width: min(720px, 100%);
+  border-radius: 12px;
+}
+#previewer .preview .info {
+  max-width: 560px;
+  padding: 32px;
+  border: 1px solid var(--nuvora-border);
+  border-radius: 16px;
+  background: var(--surfacePrimary, #fff);
+  box-shadow: 0 8px 30px rgb(15 23 42 / 5%);
+}
+#previewer > button {
+  border: 1px solid var(--nuvora-border);
+  border-radius: 999px;
+  background: var(--surfacePrimary, #fff);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 12%);
+}
+
+/* Editor workspace */
+#editor-container {
+  background: var(--background, #f8fafc);
+}
+#editor-container > header {
+  min-height: 64px;
+  padding-inline: clamp(12px, 2vw, 28px);
+  border-bottom: 1px solid var(--nuvora-border);
+  background: var(--surfacePrimary, #fff);
+}
+#editor-container .editor-header {
+  min-height: 48px;
+  padding: 8px clamp(12px, 2vw, 28px);
+  border-bottom: 1px solid var(--nuvora-border);
+  background: var(--surfacePrimary, #fff);
+}
+#editor-container .editor-header button {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+#editor-container .editor-header button:hover:not(:disabled) {
+  color: var(--nuvora-primary);
+  border-color: var(--nuvora-border);
+  background: var(--hover, #eff6ff);
+}
+#editor-container #editor {
+  border: 1px solid var(--nuvora-border);
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+}
+#editor-container #preview-container {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: clamp(20px, 4vw, 48px);
+  border: 1px solid var(--nuvora-border);
+  border-radius: 14px;
+  background: var(--surfacePrimary, #fff);
+  box-shadow: 0 8px 30px rgb(15 23 42 / 5%);
+}
+
+/* Sharing dialogs and share-management table */
+#share.card.floating {
+  width: min(520px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid var(--nuvora-border);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgb(15 23 42 / 18%);
+}
+#share .card-title {
+  padding: 22px 24px 12px;
+}
+#share .card-title h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+#share .card-content {
+  padding: 12px 24px 20px;
+}
+#share .card-content input,
+#share .card-content select {
+  border-radius: 9px;
+}
+#share .card-action {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--nuvora-border);
+}
+#share .card-action .button--blue {
+  background: var(--nuvora-primary);
+  border-radius: 9px;
+}
+#share table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#share th, #share td {
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--nuvora-border);
+  text-align: left;
+}
+
+/* Upload queue */
+.upload-files .card.floating {
+  border: 1px solid var(--nuvora-border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 12px 40px rgb(15 23 42 / 16%);
+}
+.upload-files .file {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--nuvora-border);
+}
+.upload-files .file .file-name {
+  gap: 8px;
+  font-size: .92rem;
+  font-weight: 600;
+}
+.upload-files .file .file-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hover, #eff6ff);
+}
+.upload-files .file .file-progress div {
+  background: var(--nuvora-primary);
+}
+
+@media (max-width: 640px) {
+  #previewer header,
+  #editor-container > header {
+    min-height: 56px;
+    padding-inline: 10px;
+  }
+  #previewer .preview {
+    padding: 10px;
+  }
+  #previewer .preview .pdf {
+    min-height: calc(100vh - 80px);
+    border-radius: 8px;
+  }
+  #share.card.floating {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  #share .card-content,
+  #share .card-title,
+  #share .card-action {
+    padding-inline: 16px;
+  }
+}

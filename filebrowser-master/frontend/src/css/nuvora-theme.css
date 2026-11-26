@@ -1,0 +1,183 @@
+/* NUVORA Design Tokens v2.0
+ * Fonte: NUVORA design system (Stitch). Fontes servidas localmente
+ * (ver main.ts) para funcionar sem acesso à Internet.
+ * Importar DEPOIS de ./_variables.css em css/styles.css.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --nv-primary: #004AC6;
+  --nv-primary-strong: #2563EB;
+  --nv-accent: #60A5FA;
+  --nv-canvas: #FAF8FF;
+  --nv-surface: #FFFFFF;
+  --nv-sidebar: #F3F3FE;
+  --nv-text: #191B23;
+  --nv-muted: #434655;
+  --nv-border: #C3C6D7;
+  --nv-focus: #2563EB;
+
+  /* Semantic */
+  --nv-success: #15803D;
+  --nv-warning: #B45309;
+  --nv-error: #BA1A1A;
+  --nv-file-pdf: #DC2626;
+  --nv-file-doc: #2563EB;
+  --nv-file-sheet: #16A34A;
+  --nv-file-slide: #EA580C;
+  --nv-file-media: #7C3AED;
+  --nv-file-archive: #CA8A04;
+
+  --nv-surface-high: #E7E7F3;
+  --nv-surface-container: #EDEDF9;
+  --nv-outline: #737686;
+  --nv-primary-container: #2563EB;
+  --nv-on-primary: #FFFFFF;
+  --nv-primary-soft: rgba(37, 99, 235, 0.10);
+
+  /* Typography */
+  --nv-font-display: 'Mulish', sans-serif;
+  --nv-font-body: 'Radio Canada Big', sans-serif;
+  --nv-font-mono: 'Red Hat Mono', monospace;
+
+  /* Layout */
+  --nv-space-1: 4px;
+  --nv-space-2: 8px;
+  --nv-space-3: 12px;
+  --nv-space-4: 16px;
+  --nv-space-6: 24px;
+  --nv-space-8: 32px;
+  --nv-sidebar-width: 256px;
+  --nv-sidebar-collapsed-width: 72px;
+  --nv-header-height: 64px;
+
+  /* Shape & elevation */
+  --nv-radius-sm: 6px;
+  --nv-radius: 10px;
+  --nv-radius-md: 12px;
+  --nv-radius-lg: 14px;
+  --nv-radius-xl: 18px;
+  --nv-radius-full: 9999px;
+  --nv-shadow-floating: 0 10px 30px -8px rgba(25, 27, 35, 0.12);
+  --nv-transition-fast: 120ms ease-out;
+  --nv-transition-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* Ponte para as variáveis base da aplicação */
+  --blue: var(--nv-primary);
+  --dark-blue: var(--nv-primary-strong);
+  --red: var(--nv-error);
+  --dark-red: #93000A;
+  --moon-grey: var(--nv-sidebar);
+  --icon-red: var(--nv-file-pdf);
+  --icon-orange: var(--nv-file-slide);
+  --icon-yellow: var(--nv-file-archive);
+  --icon-green: var(--nv-file-sheet);
+  --icon-blue: var(--nv-file-doc);
+  --icon-violet: var(--nv-file-media);
+  --input-red: #FFDAD6;
+  --input-green: #DCFCE7;
+  --item-selected: #EAF1FF;
+  --action: var(--nv-muted);
+  --background: var(--nv-canvas);
+  --surfacePrimary: var(--nv-surface);
+  --surfaceSecondary: var(--nv-sidebar);
+  --divider: rgba(25, 27, 35, 0.08);
+  --iconPrimary: var(--nv-primary);
+  --iconSecondary: #FFFFFF;
+  --iconTertiary: #737686;
+  --textPrimary: var(--nv-muted);
+  --textSecondary: var(--nv-text);
+  --hover: rgba(0, 74, 198, 0.07);
+  --borderPrimary: rgba(67, 70, 85, 0.14);
+  --borderSecondary: rgba(67, 70, 85, 0.24);
+  --dividerPrimary: rgba(255, 255, 255, 0.4);
+  --dividerSecondary: rgba(255, 255, 255, 0.9);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --nv-primary: #B4C5FF;
+  --nv-primary-strong: #2563EB;
+  --nv-accent: #60A5FA;
+  --nv-canvas: #11131B;
+  --nv-surface: #0C0E16;
+  --nv-sidebar: #191B23;
+  --nv-text: #E1E2ED;
+  --nv-muted: #C3C6D7;
+  --nv-border: #434655;
+  --nv-focus: #B4C5FF;
+  --nv-success: #4ADE80;
+  --nv-warning: #FBBF24;
+  --nv-error: #FFB4AB;
+  --nv-surface-high: #282A32;
+  --nv-surface-container: #1D1F27;
+  --nv-outline: #8D90A0;
+  --nv-on-primary: #002A78;
+  --nv-primary-soft: rgba(180, 197, 255, 0.12);
+
+  --action: #E1E2ED;
+  --background: var(--nv-canvas);
+  --surfacePrimary: #1D1F27;
+  --surfaceSecondary: var(--nv-sidebar);
+  --divider: rgba(225, 226, 237, 0.12);
+  --iconPrimary: #B4C5FF;
+  --iconSecondary: #FFFFFF;
+  --iconTertiary: #8D90A0;
+  --textPrimary: #C3C6D7;
+  --textSecondary: #E1E2ED;
+  --hover: rgba(180, 197, 255, 0.10);
+  --borderPrimary: rgba(225, 226, 237, 0.10);
+  --borderSecondary: rgba(225, 226, 237, 0.18);
+  --input-red: #690005;
+  --input-green: #14532D;
+  --item-selected: #282A32;
+  --dividerPrimary: rgba(30, 30, 30, 0.4);
+  --dividerSecondary: rgba(30, 30, 30, 0.6);
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--nv-font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.page-title,
+.brand-name {
+  font-family: var(--nv-font-display);
+}
+
+code,
+pre,
+.file-size,
+.file-date,
+.directory-path {
+  font-family: var(--nv-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nv-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

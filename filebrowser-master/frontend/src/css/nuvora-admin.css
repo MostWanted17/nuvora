@@ -1,0 +1,192 @@
+/* NUVORA Phase 6 — Administration and settings visual layer */
+:root {
+  --nuvora-admin-surface: var(--nuvora-surface, #ffffff);
+  --nuvora-admin-bg: var(--nuvora-background, #f8fafc);
+  --nuvora-admin-border: var(--nuvora-border, #e5e7eb);
+  --nuvora-admin-primary: var(--nuvora-primary, #004ac6);
+  --nuvora-admin-muted: #64748b;
+}
+
+/* Settings workspace */
+.dashboard:has(#nav) {
+  background: var(--nuvora-admin-bg);
+  min-height: 100%;
+}
+
+#nav {
+  margin: 1.25rem auto 1.5rem;
+  padding: 0 1.25rem;
+  max-width: 1440px;
+}
+
+#nav .wrapper {
+  border: 1px solid var(--nuvora-admin-border);
+  border-radius: 14px;
+  background: var(--nuvora-admin-surface);
+  padding: 0.45rem;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+#nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#nav ul a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#nav ul li {
+  display: block;
+  border-radius: 9px;
+  padding: 0.7rem 1rem;
+  color: var(--nuvora-admin-muted);
+  font-weight: 600;
+  transition: background .18s ease, color .18s ease;
+}
+
+#nav ul li:hover { background: #eff6ff; color: var(--nuvora-admin-primary); }
+#nav ul li.active { background: #eaf1ff; color: var(--nuvora-admin-primary); }
+
+/* Admin cards and forms */
+.dashboard:has(#nav) > .card,
+.dashboard:has(#nav) .row .card {
+  border: 1px solid var(--nuvora-admin-border);
+  border-radius: 16px;
+  background: var(--nuvora-admin-surface);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 4%);
+  overflow: hidden;
+}
+
+.dashboard:has(#nav) .card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.4rem;
+  border-bottom: 1px solid var(--nuvora-admin-border);
+}
+
+.dashboard:has(#nav) .card-title h2 {
+  margin: 0;
+  color: var(--nuvora-text, #1f2937);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.dashboard:has(#nav) .card-content { padding: 1.35rem 1.4rem; }
+.dashboard:has(#nav) .card-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .65rem;
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--nuvora-admin-border);
+  background: color-mix(in srgb, var(--nuvora-admin-bg) 65%, transparent);
+}
+
+.dashboard:has(#nav) .card-content h3 {
+  margin: 1.5rem 0 .75rem;
+  padding-bottom: .55rem;
+  border-bottom: 1px solid var(--nuvora-admin-border);
+  color: var(--nuvora-text, #1f2937);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.dashboard:has(#nav) .card-content p { margin: .8rem 0; }
+.dashboard:has(#nav) .card-content label { color: var(--nuvora-text, #1f2937); font-weight: 600; }
+.dashboard:has(#nav) .card-content .small { color: var(--nuvora-admin-muted); }
+.dashboard:has(#nav) .input,
+.dashboard:has(#nav) input:not([type="checkbox"]):not([type="radio"]),
+.dashboard:has(#nav) textarea,
+.dashboard:has(#nav) select {
+  border-radius: 9px;
+  border-color: var(--nuvora-admin-border);
+}
+
+/* User administration table */
+.dashboard:has(#nav) table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.dashboard:has(#nav) table th {
+  padding: .85rem 1rem;
+  background: var(--nuvora-admin-bg);
+  color: var(--nuvora-admin-muted);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.dashboard:has(#nav) table td {
+  padding: .95rem 1rem;
+  border-top: 1px solid var(--nuvora-admin-border);
+  color: var(--nuvora-text, #1f2937);
+}
+.dashboard:has(#nav) table tr:hover td { background: #f8fbff; }
+.dashboard:has(#nav) table .material-icons { vertical-align: middle; }
+.dashboard:has(#nav) table a { color: var(--nuvora-admin-primary); }
+
+/* Permission and rule controls */
+.dashboard:has(#nav) input[type="checkbox"] { accent-color: var(--nuvora-admin-primary); }
+.dashboard:has(#nav) .rules > div {
+  gap: .65rem;
+  padding: .65rem;
+  border: 1px solid var(--nuvora-admin-border);
+  border-radius: 10px;
+  background: var(--nuvora-admin-surface);
+}
+.dashboard:has(#nav) .collapsible {
+  margin: .75rem 0;
+  border: 1px solid var(--nuvora-admin-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Responsive administration */
+@media (max-width: 760px) {
+  #nav { padding: 0 .75rem; margin: .75rem auto 1rem; }
+  #nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #nav ul li { padding: .7rem .6rem; text-align: center; font-size: .88rem; }
+  .dashboard:has(#nav) .card-title,
+  .dashboard:has(#nav) .card-content { padding: 1rem; }
+  .dashboard:has(#nav) .card-action { padding: .85rem 1rem; flex-wrap: wrap; }
+  .dashboard:has(#nav) .card-content.full { overflow-x: auto; }
+  .dashboard:has(#nav) table { min-width: 560px; }
+}
+
+/* Dark theme — retain contrast with the application's theme attributes */
+html.dark .dashboard:has(#nav),
+html[data-theme="dark"] .dashboard:has(#nav) { background: #0f172a; }
+html.dark #nav .wrapper,
+html[data-theme="dark"] #nav .wrapper,
+html.dark .dashboard:has(#nav) .card,
+html[data-theme="dark"] .dashboard:has(#nav) .card,
+html.dark .dashboard:has(#nav) .rules > div,
+html[data-theme="dark"] .dashboard:has(#nav) .rules > div {
+  background: #172033;
+  border-color: #334155;
+}
+html.dark #nav ul li,
+html[data-theme="dark"] #nav ul li { color: #cbd5e1; }
+html.dark #nav ul li.active,
+html[data-theme="dark"] #nav ul li.active { background: #1e3a8a; color: #dbeafe; }
+html.dark .dashboard:has(#nav) .card-title,
+html.dark .dashboard:has(#nav) .card-action,
+html.dark .dashboard:has(#nav) table td,
+html[data-theme="dark"] .dashboard:has(#nav) .card-title,
+html[data-theme="dark"] .dashboard:has(#nav) .card-action,
+html[data-theme="dark"] .dashboard:has(#nav) table td { border-color: #334155; }
+html.dark .dashboard:has(#nav) table th,
+html[data-theme="dark"] .dashboard:has(#nav) table th { background: #111827; color: #94a3b8; }
+html.dark .dashboard:has(#nav) table tr:hover td,
+html[data-theme="dark"] .dashboard:has(#nav) table tr:hover td { background: #1e293b; }

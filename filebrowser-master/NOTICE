@@ -1,0 +1,11 @@
+NUVORA
+Copyright 2026 NUVORA
+
+This product is a derivative work of File Browser
+(https://github.com/filebrowser/filebrowser),
+Copyright 2018 File Browser Contributors, licensed under the
+Apache License, Version 2.0. See the LICENSE file.
+
+Modifications by NUVORA include a new user interface and visual identity,
+Portuguese (Portugal) defaults, renamed command-line tool and configuration,
+and a self-contained Docker build.

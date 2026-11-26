@@ -1,0 +1,45 @@
+# Registo de alterações
+
+## NUVORA 1.0.0 (por lançar)
+
+Primeira versão com a marca NUVORA, derivada do projecto open source descrito em [NOTICE](NOTICE).
+
+### Interface
+
+- Novo design segundo o design system NUVORA: barra lateral em altura total com acções "Carregar ficheiros" e "Nova pasta", cabeçalho de página com saudação, caminho e contagem de itens, tabela de ficheiros em cartão com colunas Nome, Modificado, Tamanho e Tipo, e ícones coloridos por tipo de ficheiro.
+- Tipos de letra Mulish, Radio Canada Big e Red Hat Mono servidos localmente; ícones Lucide.
+- Formatos europeus: `2,4 MB`, `Hoje, 14:32`, `24 nov 2026`.
+- Novo ecrã de início de sessão, logótipo e ícones da aplicação.
+- Tema escuro corrigido no editor de texto e na lista de ficheiros.
+
+### Biblioteca
+
+- **Recentes**: ficheiros modificados mais recentemente (até 200; pesquisa limitada a 20 000 entradas por pedido).
+- **Com estrela**: marcar ficheiros e pastas por utilizador, guardado na base de dados; a estrela acompanha renomeações, sai quando o item vai para o Lixo e volta quando é restaurado (também para as estrelas no interior de uma pasta). Na lista de ficheiros, a acção alterna entre "Adicionar a" e "Remover de" Com estrela.
+- **Lixo**: eliminar move o item para `/.nuvora-trash` dentro do âmbito do utilizador; restaurar (sem sobrescrever: acrescenta " (restaurado)"), eliminar definitivamente ou esvaziar. Itens com mais de 30 dias são purgados automaticamente pelo servidor (no arranque e de hora a hora, para todos os utilizadores). A pasta do Lixo está bloqueada para listagem, pesquisa, transferência, cópia, upload e partilha.
+- **Acesso rápido**: na raiz de "Os meus ficheiros", cartões com as pastas que têm ficheiros modificados mais recentemente (número de ficheiros e tamanho).
+- **Coluna Proprietário**: mostra "Eu" ou o utilizador cujo âmbito contém o item (visível para administradores; os restantes utilizadores só vêem os seus ficheiros).
+- Nova API: `GET /api/quick-access`, `GET /api/recent`, `GET|POST|DELETE /api/starred/...`, `GET|DELETE /api/trash`, `POST /api/trash/{id}/restore`, `DELETE /api/trash/{id}`.
+
+### Marca
+
+- Nome NUVORA em toda a interface, títulos, manifesto e documentação.
+- Comando `nuvora`, base de dados `nuvora.db`, variáveis de ambiente `NUVORA_*`, ficheiro de configuração `.nuvora.{json,toml,yaml}` e pasta `/etc/nuvora/`.
+- Idioma por omissão: português (Portugal).
+
+### Servidor
+
+- Não é possível criar partilhas de caminhos bloqueados pelas regras do utilizador, incluindo o Lixo.
+
+- Uploads TUS: um bloco maior do que o tamanho declarado é rejeitado com 413 e revertido também em Windows (antes falhava com 500 e deixava os bytes a mais no ficheiro).
+
+### Docker
+
+- `Dockerfile` compila frontend e servidor dentro do Docker; `docker compose up -d --build` é suficiente para arrancar.
+
+### Alterações incompatíveis
+
+- `DELETE /api/resources/...` deixou de apagar definitivamente: o item vai para o Lixo. O espaço em disco só é libertado ao esvaziar o Lixo ou após 30 dias.
+
+- As variáveis `FB_*` passam a `NUVORA_*`, o comando `filebrowser` passa a `nuvora` e a base de dados por omissão passa a `nuvora.db`.
+- Tokens de sessão emitidos antes da mudança deixam de ser aceites (o emissor JWT mudou).

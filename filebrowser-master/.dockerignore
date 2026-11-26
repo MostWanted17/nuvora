@@ -1,0 +1,11 @@
+.venv
+dist
+.idea
+frontend/node_modules
+frontend/dist
+nuvora.db
+docs/index.md
+node_modules
+**/node_modules
+.git
+*.db

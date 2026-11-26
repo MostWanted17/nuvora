@@ -1,0 +1,6 @@
+# Dados locais do servidor (montados em /srv pelo compose)
+filebrowser-master/dados/
+
+# Definições locais do Claude Code
+.claude/settings.local.json
+filebrowser-master/.claude/settings.local.json

@@ -1,0 +1,328 @@
+/* NUVORA — File listing experience (Phase 4)
+ * Visual-only layer: keeps the existing listing logic and API.
+ */
+
+#listing {
+  --nv-list-gap: 12px;
+  color: var(--nv-text);
+}
+
+#listing h2 {
+  margin: 22px 0 10px 2px;
+  color: var(--nv-muted);
+  font-family: var(--nv-font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+#listing .item {
+  min-width: 0;
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-radius-md);
+  background: var(--nv-surface);
+  color: var(--nv-text);
+  box-shadow: 0 1px 2px rgba(25, 27, 35, 0.035);
+  transition: border-color var(--nv-transition-fast), box-shadow var(--nv-transition-fast), background var(--nv-transition-fast), transform var(--nv-transition-fast);
+}
+
+#listing .item:not(.header):hover {
+  border-color: rgba(0, 74, 198, 0.34);
+  box-shadow: 0 7px 18px rgba(25, 27, 35, 0.075);
+  transform: translateY(-1px);
+}
+
+#listing .item:focus-visible {
+  outline: 2px solid var(--nv-focus);
+  outline-offset: 2px;
+}
+
+#listing .item > div:first-of-type {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #EAF1FF;
+}
+
+#listing .item > div:first-of-type i {
+  margin: 0;
+  color: var(--nv-primary);
+  font-size: 27px;
+}
+
+#listing .item > div:first-of-type img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+
+#listing .item[data-dir="true"] > div:first-of-type {
+  background: #FFF4D6;
+}
+
+#listing .item[data-dir="true"] > div:first-of-type i {
+  color: #D18B00;
+}
+
+#listing .item[data-ext=".pdf"] > div:first-of-type { background: #FEECEC; }
+#listing .item[data-ext=".pdf"] > div:first-of-type i { color: #DC2626; }
+#listing .item[data-ext=".doc"],
+#listing .item[data-ext=".docx"] { --nv-file-accent: #2563EB; }
+#listing .item[data-ext=".xls"],
+#listing .item[data-ext=".xlsx"],
+#listing .item[data-ext=".csv"] { --nv-file-accent: #16A34A; }
+#listing .item[data-ext=".ppt"],
+#listing .item[data-ext=".pptx"] { --nv-file-accent: #EA580C; }
+#listing .item[data-ext=".zip"],
+#listing .item[data-ext=".rar"],
+#listing .item[data-ext=".7z"] { --nv-file-accent: #CA8A04; }
+#listing .item[data-type="image"] > div:first-of-type { background: #F1EAFE; }
+#listing .item[data-type="image"] > div:first-of-type i { color: #7C3AED; }
+#listing .item[data-type="video"] > div:first-of-type { background: #F1EAFE; }
+#listing .item[data-type="video"] > div:first-of-type i { color: #7C3AED; }
+#listing .item[data-type="audio"] > div:first-of-type { background: #FFF4D6; }
+#listing .item[data-type="audio"] > div:first-of-type i { color: #B7791F; }
+
+#listing .item .name {
+  color: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#listing .item .size,
+#listing .item .modified {
+  color: var(--nv-muted);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grid / card view */
+#listing.mosaic {
+  display: block;
+  padding: 4px 0 28px;
+  margin: 0;
+}
+
+#listing.mosaic > div:not(:first-child) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--nv-list-gap);
+  margin: 0 0 22px;
+}
+
+#listing.mosaic .item {
+  width: auto;
+  min-height: 76px;
+  margin: 0;
+  padding: 13px;
+  gap: 12px;
+  border-radius: var(--nv-radius-md);
+}
+
+#listing.mosaic .item > div:last-of-type {
+  width: calc(100% - 56px);
+  min-width: 0;
+}
+
+#listing.mosaic .item .name {
+  display: block;
+  margin-bottom: 5px;
+}
+
+#listing.mosaic .item .size,
+#listing.mosaic .item .modified {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+#listing.mosaic.gallery > div:not(:first-child) {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+#listing.mosaic.gallery .item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 210px;
+  padding: 10px;
+  overflow: hidden;
+}
+
+#listing.mosaic.gallery .item > div:first-of-type {
+  width: 100%;
+  height: 142px;
+  border-radius: 9px;
+  background: var(--nv-sidebar);
+}
+
+#listing.mosaic.gallery .item > div:first-of-type i {
+  font-size: 54px;
+}
+
+#listing.mosaic.gallery .item > div:last-of-type {
+  position: static;
+  width: 100%;
+  padding: 8px 2px 2px;
+  text-align: left;
+}
+
+#listing.mosaic.gallery .item[data-type="image"] div:last-of-type {
+  color: var(--nv-text);
+  background: transparent;
+}
+
+#listing.mosaic.gallery .item img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+/* Table / list view */
+#listing.list {
+  overflow: hidden;
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-radius-lg);
+  background: var(--nv-surface);
+}
+
+#listing.list .item {
+  display: flex;
+  min-height: 62px;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+#listing.list .item:last-child { border-bottom: 0; }
+#listing.list .item:not(.header):hover { background: var(--hover); box-shadow: none; }
+
+#listing.list .item > div:first-of-type {
+  width: 42px;
+  height: 42px;
+  margin-right: 12px;
+  border-radius: 9px;
+}
+
+#listing.list .item > div:first-of-type i { font-size: 24px; }
+#listing.list .item > div:last-of-type {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(90px, 150px) minmax(130px, 190px);
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 54px);
+}
+
+#listing.list .item .name { width: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#listing.list .item .size,
+#listing.list .item .modified { width: auto; margin: 0; }
+
+#listing.list .item.header {
+  min-height: 46px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--nv-border);
+  background: var(--nv-sidebar);
+  color: var(--nv-muted);
+}
+
+#listing.list .item.header > div:first-of-type { display: none; }
+#listing.list .item.header > div:last-of-type {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(90px, 150px) minmax(130px, 190px);
+  gap: 12px;
+  width: 100%;
+}
+#listing.list .item.header p { width: auto; margin: 0; font-size: 0.72rem; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+#listing.list .item.header i { font-size: 15px; }
+
+#listing .item[aria-selected="true"] {
+  border-color: rgba(0, 74, 198, 0.35);
+  background: #EAF1FF !important;
+  color: #123B83 !important;
+}
+#listing .item[aria-selected="true"] .size,
+#listing .item[aria-selected="true"] .modified { color: #31558F; }
+
+/* Empty and loading states */
+main .message {
+  max-width: 520px;
+  padding: 48px 24px;
+  border: 1px dashed var(--nv-border);
+  border-radius: var(--nv-radius-xl);
+  background: var(--nv-surface);
+  color: var(--nv-muted);
+  font-family: var(--nv-font-display);
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+main .message i { color: var(--nv-primary); font-size: 42px; }
+
+/* Multi-select action tray */
+#listing #multiple-selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  min-height: 58px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px 14px 0 0;
+  background: #123B83;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, .16);
+}
+#listing #multiple-selection p { margin: 0; font-size: .85rem; font-weight: 700; }
+#listing #multiple-selection .action { display: grid; place-items: center; width: 34px; height: 34px; }
+#listing #multiple-selection .action:hover { background: rgba(255,255,255,.16); }
+
+:root.dark #listing .item,
+:root.dark #listing.list { background: var(--nv-surface); }
+:root.dark #listing .item[data-dir="true"] > div:first-of-type { background: rgba(209, 139, 0, .16); }
+:root.dark #listing .item[data-dir="true"] > div:first-of-type i { color: #FBBF24; }
+:root.dark #listing .item[aria-selected="true"] { background: rgba(37, 99, 235, .2) !important; color: var(--nv-text) !important; }
+:root.dark #listing .item[aria-selected="true"] .size,
+:root.dark #listing .item[aria-selected="true"] .modified { color: var(--nv-muted); }
+:root.dark #listing.list .item.header { background: var(--nv-sidebar); }
+:root.dark #listing .item > div:first-of-type { background: rgba(180, 197, 255, .10); }
+/* The header row is not an icon tile: keep its column wrapper transparent. */
+#listing.list .item.header > div { background: transparent; }
+:root.dark main .message { background: var(--nv-surface); }
+
+@media (max-width: 1024px) {
+  #listing.mosaic > div:not(:first-child) { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+}
+
+@media (max-width: 736px) {
+  #listing.mosaic > div:not(:first-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  #listing.mosaic .item { min-height: 68px; padding: 10px; gap: 9px; }
+  #listing.mosaic .item > div:first-of-type { width: 38px; height: 38px; }
+  #listing.mosaic .item > div:first-of-type i { font-size: 23px; }
+  #listing.mosaic .item .name { font-size: .8rem; }
+  #listing.mosaic .item .size,
+  #listing.mosaic .item .modified { font-size: .68rem; }
+  #listing.mosaic.gallery > div:not(:first-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #listing.list .item:not(.header) > div:last-of-type { grid-template-columns: minmax(0, 1fr) 100px; }
+  #listing.list .item:not(.header) .modified,
+  #listing.list .item.header .modified { display: none; }
+  #listing.list .item.header > div:last-of-type { grid-template-columns: minmax(0, 1fr) 100px; }
+  #listing #multiple-selection { bottom: 0; left: 0; width: 100%; border-radius: 14px 14px 0 0; }
+}
+
+@media (max-width: 420px) {
+  #listing.mosaic > div:not(:first-child) { grid-template-columns: 1fr; }
+  #listing.mosaic.gallery > div:not(:first-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #listing.list .item { padding: 8px 10px; }
+  #listing.list .item > div:first-of-type { width: 36px; height: 36px; margin-right: 9px; }
+  #listing.list .item:not(.header) > div:last-of-type { grid-template-columns: minmax(0, 1fr); }
+  #listing.list .item:not(.header) .size { display: none; }
+  #listing.list .item.header > div:last-of-type { grid-template-columns: minmax(0, 1fr) 90px; }
+}
