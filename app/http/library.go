@@ -143,6 +143,11 @@ func RunTrashJanitor(ctx context.Context, st *storage.Storage, server *settings.
 		if n > 0 {
 			log.Printf("Trash: purged %d expired item(s)", n)
 		}
+		if st.Sessions != nil {
+			if _, err := st.Sessions.PurgeExpired(time.Now().Unix()); err != nil {
+				log.Printf("WARNING: could not purge expired token revocations: %v", err)
+			}
+		}
 	}
 	run()
 	ticker := time.NewTicker(interval)

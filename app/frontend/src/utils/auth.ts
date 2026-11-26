@@ -116,6 +116,19 @@ export async function signup(username: string, password: string) {
 }
 
 export function logout(reason?: string) {
+  // Revoga o token no servidor para que deixe de funcionar já, e não só
+  // quando expirar. keepalive garante o envio mesmo durante a navegação.
+  const token = localStorage.getItem("jwt");
+  if (token) {
+    fetch(`${baseURL}/api/logout`, {
+      method: "POST",
+      headers: { "X-Auth": token },
+      keepalive: true,
+    }).catch(() => {
+      // Sem rede: o token expira sozinho; o logout local continua.
+    });
+  }
+
   document.cookie = "auth=; Max-Age=0; Path=/; SameSite=Strict;";
 
   const authStore = useAuthStore();

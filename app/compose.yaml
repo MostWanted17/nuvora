@@ -7,6 +7,10 @@
 # aleatória, mostrada nos registos:  docker compose logs nuvora
 #
 # Os ficheiros geridos ficam em ./dados (montado em /srv).
+#
+# Por omissão a porta só aceita ligações deste computador (127.0.0.1).
+# Em produção, coloque um reverse proxy com HTTPS à frente (ver
+# docs/producao.md) em vez de expor a porta directamente à Internet.
 
 name: nuvora
 
@@ -20,13 +24,23 @@ services:
     image: nuvora:local
     restart: unless-stopped
     ports:
-      - "${NUVORA_HTTP_PORT:-8080}:80"
+      - "${NUVORA_BIND:-127.0.0.1}:${NUVORA_HTTP_PORT:-8080}:80"
     volumes:
       - ./dados:/srv
       - nuvora-config:/config
       - nuvora-database:/database
     environment:
       - TZ=Europe/Lisbon
+    # Endurecimento: sistema de ficheiros só de leitura (escreve apenas nos
+    # volumes e em /tmp), sem capabilities nem escalada de privilégios.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
 
 volumes:
   nuvora-config:

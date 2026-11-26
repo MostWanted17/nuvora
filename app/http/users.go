@@ -1,6 +1,7 @@
 package fbhttp
 
 import (
+	"time"
 	"encoding/json"
 	"errors"
 	"log"
@@ -260,9 +261,29 @@ var userPutHandler = withSelfOrAdmin(func(w http.ResponseWriter, r *http.Request
 		}
 	}
 
+	passwordChanged := false
+	for _, v := range req.Which {
+		if v == "Password" {
+			passwordChanged = true
+		}
+	}
+	if len(req.Which) == 0 {
+		// "all": the password changes when a new one was sent.
+		if old, gerr := d.store.Users.Get(d.server.Root, d.server.FollowExternalSymlinks, req.Data.ID); gerr == nil && old.Password != req.Data.Password {
+			passwordChanged = true
+		}
+	}
+
 	err = d.store.Users.Update(req.Data, req.Which...)
 	if err != nil {
 		return http.StatusInternalServerError, err
+	}
+
+	if passwordChanged {
+		// Sign the user out everywhere: tokens issued until now stop working.
+		if err := d.store.Sessions.RevokeAll(req.Data.ID, time.Now().Unix()); err != nil {
+			return http.StatusInternalServerError, err
+		}
 	}
 
 	return http.StatusOK, nil

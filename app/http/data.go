@@ -26,6 +26,11 @@ type data struct {
 	user     *users.User
 	raw      interface{}
 
+	// tokenID and tokenExp identify the JWT that authenticated the request
+	// (empty for tokens issued before sessions became revocable).
+	tokenID  string
+	tokenExp int64
+
 	// checkerPrefix is prepended to every path before evaluating rules. It is
 	// set when the user's filesystem has been rebased onto a subdirectory (as
 	// done for public shares), so that rules — which are relative to the user's

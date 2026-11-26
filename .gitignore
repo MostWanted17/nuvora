@@ -4,3 +4,4 @@ app/dados/
 # Definições locais do Claude Code
 .claude/settings.local.json
 app/.claude/settings.local.json
+backups/

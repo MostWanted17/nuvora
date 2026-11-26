@@ -28,5 +28,6 @@ func NewStorage(db *storm.DB) (*storage.Storage, error) {
 		Share:    shareStore,
 		Settings: settingsStore,
 		Library:  libraryBackend{db: db},
+		Sessions: sessionsBackend{db: db},
 	}, nil
 }

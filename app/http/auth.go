@@ -1,6 +1,8 @@
 package fbhttp
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -15,6 +17,7 @@ import (
 	fbAuth "nuvora/auth"
 	fberrors "nuvora/errors"
 	"nuvora/settings"
+	"nuvora/sessions"
 	"nuvora/users"
 )
 
@@ -133,7 +136,28 @@ func withUser(fn handleFunc) handleFunc {
 			w.Header().Add("X-Renew-Token", "true")
 		}
 
+		// Server-side revocation: logout, renewal and password changes.
+		var issuedAt int64
+		if tk.IssuedAt != nil {
+			issuedAt = tk.IssuedAt.Unix()
+		}
+		valid, err := sessions.IsValid(d.store.Sessions, tk.ID, tk.User.ID, issuedAt, time.Now())
+		if err != nil {
+			return http.StatusInternalServerError, err
+		}
+		if !valid {
+			return http.StatusUnauthorized, nil
+		}
+		d.tokenID = tk.ID
+		if tk.ExpiresAt != nil {
+			d.tokenExp = tk.ExpiresAt.Unix()
+		}
+
 		d.user, err = d.store.Users.Get(d.server.Root, d.server.FollowExternalSymlinks, tk.User.ID)
+		if errors.Is(err, fberrors.ErrNotExist) {
+			// The account was deleted: its tokens no longer authenticate.
+			return http.StatusUnauthorized, nil
+		}
 		if err != nil {
 			return http.StatusInternalServerError, err
 		}
@@ -245,11 +269,43 @@ var signupHandler = func(w http.ResponseWriter, r *http.Request, d *data) (int, 
 func renewHandler(tokenExpireTime time.Duration) handleFunc {
 	return withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
 		w.Header().Set("X-Renew-Token", "false")
-		return printToken(w, r, d, d.user, tokenExpireTime)
+		status, err := printToken(w, r, d, d.user, tokenExpireTime)
+		if err == nil && d.tokenID != "" {
+			// The previous token cannot be reused once renewed; a short grace
+			// period lets requests already in flight complete.
+			at := time.Now().Add(sessions.RenewGrace).Unix()
+			if rerr := d.store.Sessions.Revoke(d.tokenID, at, d.tokenExp); rerr != nil {
+				log.Printf("WARNING: could not revoke renewed token: %v", rerr)
+			}
+		}
+		return status, err
 	})
 }
 
+// logoutHandler revokes the token used for the request, so it stops working
+// immediately instead of when it expires.
+var logoutHandler = withUser(func(_ http.ResponseWriter, _ *http.Request, d *data) (int, error) {
+	if d.tokenID != "" {
+		if err := d.store.Sessions.Revoke(d.tokenID, time.Now().Unix(), d.tokenExp); err != nil {
+			return http.StatusInternalServerError, err
+		}
+	}
+	return http.StatusNoContent, nil
+})
+
+func newTokenID() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
+
 func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.User, tokenExpirationTime time.Duration) (int, error) {
+	tokenID, err := newTokenID()
+	if err != nil {
+		return http.StatusInternalServerError, err
+	}
 	claims := &authToken{
 		User: userInfo{
 			ID:                    user.ID,
@@ -266,6 +322,7 @@ func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.Use
 			AceEditorTheme:        user.AceEditorTheme,
 		},
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        tokenID,
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(tokenExpirationTime)),
 			Issuer:    "NUVORA",

@@ -27,6 +27,14 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Comando `nuvora`, base de dados `nuvora.db`, variáveis de ambiente `NUVORA_*`, ficheiro de configuração `.nuvora.{json,toml,yaml}` e pasta `/etc/nuvora/`.
 - Idioma por omissão: português (Portugal).
 
+### Segurança
+
+- Sessões revogáveis no servidor: terminar sessão invalida o token de imediato; renovar invalida o token anterior (após 30 s); mudar a palavra-passe termina todas as sessões do utilizador. Tokens de contas apagadas devolvem 401.
+- Cabeçalhos de segurança em todas as respostas: CSP com `frame-ancestors`, `object-src` e `base-uri`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- `compose.yaml` endurecido: porta só em `127.0.0.1` por omissão, sistema de ficheiros só de leitura, sem capabilities, `no-new-privileges`, limite de processos.
+- Dependências actualizadas: frontend sem vulnerabilidades conhecidas (`pnpm audit`); backend sem vulnerabilidades alcançáveis (`govulncheck`).
+- Novos `scripts/backup.sh` e `scripts/restore.sh` e guia [docs/producao.md](docs/producao.md).
+
 ### Servidor
 
 - Não é possível criar partilhas de caminhos bloqueados pelas regras do utilizador, incluindo o Lixo.
@@ -38,6 +46,8 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - `Dockerfile` compila frontend e servidor dentro do Docker; `docker compose up -d --build` é suficiente para arrancar.
 
 ### Alterações incompatíveis
+
+- A porta publicada pelo `compose.yaml` passa a escutar só em `127.0.0.1`; para aceitar ligações da rede defina `NUVORA_BIND=0.0.0.0` (de preferência atrás de um reverse proxy).
 
 - `DELETE /api/resources/...` deixou de apagar definitivamente: o item vai para o Lixo. O espaço em disco só é libertado ao esvaziar o Lixo ou após 30 dias.
 

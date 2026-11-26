@@ -3,6 +3,7 @@ package storage
 import (
 	"nuvora/auth"
 	"nuvora/library"
+	"nuvora/sessions"
 	"nuvora/settings"
 	"nuvora/share"
 	"nuvora/users"
@@ -16,4 +17,5 @@ type Storage struct {
 	Auth     *auth.Storage
 	Settings *settings.Storage
 	Library  library.Store
+	Sessions sessions.Store
 }
