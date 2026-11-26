@@ -1,6 +1,7 @@
 import type { RouteLocation } from "vue-router";
 import { createRouter, createWebHistory } from "vue-router";
 import Login from "@/views/Login.vue";
+import Setup from "@/views/Setup.vue";
 import Layout from "@/views/Layout.vue";
 import Files from "@/views/Files.vue";
 import Share from "@/views/Share.vue";
@@ -20,6 +21,7 @@ import { login, validateLogin } from "@/utils/auth";
 
 const titles = {
   Login: "sidebar.login",
+  Setup: "Configuração inicial",
   Recent: "Recentes",
   Starred: "Com estrela",
   Trash: "Lixo",
@@ -41,6 +43,11 @@ const routes = [
     path: "/login",
     name: "Login",
     component: Login,
+  },
+  {
+    path: "/setup",
+    name: "Setup",
+    component: Setup,
   },
   {
     path: "/share",

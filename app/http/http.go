@@ -59,6 +59,8 @@ func NewHandler(
 	api.Handle("/signup", monkey(signupHandler, ""))
 	api.Handle("/renew", monkey(renewHandler(tokenExpirationTime), ""))
 	api.Handle("/logout", monkey(logoutHandler, "")).Methods("POST")
+	api.Handle("/setup", monkey(setupGetHandler, "")).Methods("GET")
+	api.Handle("/setup", monkey(setupPostHandler(tokenExpirationTime), "")).Methods("POST")
 
 	users := api.PathPrefix("/users").Subrouter()
 	users.Handle("", monkey(usersGetHandler, "")).Methods("GET")

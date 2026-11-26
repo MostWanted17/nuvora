@@ -3,8 +3,12 @@
 #   docker compose up -d --build
 #   abrir http://localhost:8080
 #
-# Na primeira execução é criado o utilizador "admin" com uma palavra-passe
-# aleatória, mostrada nos registos:  docker compose logs nuvora
+# Com HTTPS (reverse proxy Caddy à frente da NUVORA):
+#
+#   NUVORA_DOMAIN=ficheiros.exemplo.pt docker compose --profile https up -d --build
+#
+# Na primeira execução, abra a NUVORA no browser para criar o administrador.
+# O código de configuração pedido está nos registos:  docker compose logs nuvora
 #
 # Os ficheiros geridos ficam em ./dados (montado em /srv).
 #
@@ -42,6 +46,36 @@ services:
       - no-new-privileges:true
     pids_limit: 256
 
+  # Reverse proxy com HTTPS (opcional): docker compose --profile https up -d
+  proxy:
+    profiles: ["https"]
+    container_name: nuvora-proxy
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - nuvora
+    ports:
+      - "${NUVORA_HTTP_PUBLIC_PORT:-80}:80"
+      - "${NUVORA_HTTPS_PORT:-443}:443"
+      - "${NUVORA_HTTPS_PORT:-443}:443/udp"
+    environment:
+      - NUVORA_DOMAIN=${NUVORA_DOMAIN:-localhost}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - nuvora-caddy-data:/data
+      - nuvora-caddy-config:/config
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   nuvora-config:
   nuvora-database:
+  nuvora-caddy-data:
+  nuvora-caddy-config:

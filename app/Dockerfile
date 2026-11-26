@@ -14,7 +14,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 ## 2) Servidor (Go) — embute o frontend compilado no binário
-FROM golang:1.25-alpine AS backend
+FROM golang:1.26-alpine AS backend
 WORKDIR /src
 ARG VERSION=dev
 ARG COMMIT=local

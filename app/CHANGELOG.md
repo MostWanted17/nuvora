@@ -4,6 +4,13 @@
 
 Primeira versão com a marca NUVORA, derivada do projecto open source descrito em [NOTICE](NOTICE).
 
+### Instalação e segurança
+
+- **Configuração inicial**: sem utilizadores, a NUVORA mostra um ecrã para criar o primeiro administrador, protegido por um código de uso único escrito nos registos. Deixa de ser criada uma palavra-passe aleatória para `admin`.
+- Proxy HTTPS opcional (Caddy) no `compose.yaml`, perfil `https`, com HSTS e redireccionamento HTTP → HTTPS.
+- Compilação com Go 1.26.
+- Teste de segurança interno e registo de riscos em `docs/riscos.md`.
+
 ### Interface
 
 - Novo design segundo o design system NUVORA: barra lateral em altura total com acções "Carregar ficheiros" e "Nova pasta", cabeçalho de página com saudação, caminho e contagem de itens, tabela de ficheiros em cartão com colunas Nome, Modificado, Tamanho e Tipo, e ícones coloridos por tipo de ficheiro.

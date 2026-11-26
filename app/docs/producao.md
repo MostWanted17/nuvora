@@ -7,7 +7,18 @@ da sua infraestrutura.
 ## 1. Nunca expor a porta da aplicação directamente
 
 Por omissão o `compose.yaml` publica a porta apenas em `127.0.0.1`. Coloque um
-reverse proxy com HTTPS à frente. Exemplo com [Caddy](https://caddyserver.com)
+reverse proxy com HTTPS à frente.
+
+O `compose.yaml` já inclui um proxy Caddy opcional (`docker/caddy/Caddyfile`):
+
+```sh
+NUVORA_DOMAIN=ficheiros.exemplo.pt docker compose --profile https up -d
+```
+
+Com um domínio público e as portas 80/443 abertas, o certificado Let's Encrypt é
+automático. Sem `NUVORA_DOMAIN` usa `localhost` com uma CA local (só para testes).
+
+Exemplo equivalente com [Caddy](https://caddyserver.com)
 (certificado TLS automático e HTTP redireccionado para HTTPS):
 
 ```caddyfile
@@ -61,7 +72,9 @@ conhecidos. Não configure hooks de autenticação nem comandos por utilizador.
 - Contas individuais; nada de credenciais partilhadas.
 - Dê a cada utilizador o âmbito (pasta) mínimo e só as permissões necessárias.
 - Mantenha `followExternalSymlinks` desligado.
-- Mude a palavra-passe do `admin` gerada no primeiro arranque.
+- O primeiro administrador é criado no ecrã **Configuração inicial**, com o código
+  de uso único escrito nos registos (`docker compose logs nuvora`). Faça-o logo
+  após instalar.
 
 ## 6. Cópias de segurança
 
@@ -84,12 +97,16 @@ go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 cd frontend && pnpm audit --prod
 ```
 
+## 8. Riscos residuais
+
+Ver [riscos.md](riscos.md): resultados do teste interno e riscos por aceitar.
+
 ## Lista de verificação
 
 - [ ] Reverse proxy com HTTPS; HTTP redireccionado; porta 8080 não exposta.
 - [ ] Limitação de pedidos e, se aplicável, autenticação adicional no proxy.
 - [ ] Executor de comandos e hooks desligados.
-- [ ] Palavra-passe do `admin` alterada; contas individuais com âmbito mínimo.
+- [ ] Configuração inicial concluída; contas individuais com âmbito mínimo.
 - [ ] Cópias de segurança cifradas, com retenção definida e restauro testado.
 - [ ] govulncheck e pnpm audit sem vulnerabilidades por resolver.
 - [ ] Registos sem tokens nem palavras-passe; retenção e acesso definidos.

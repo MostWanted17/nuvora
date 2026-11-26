@@ -635,3 +635,14 @@ main {
 .nv-quick__text strong { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .nv-quick__text small { color: var(--nv-muted); font-family: var(--nv-font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
 .nv-quick__chevron { flex: none; color: var(--nv-muted); }
+
+/* ---------- Configuração inicial ---------- */
+.nv-setup form { max-width: 420px; text-align: left; }
+.nv-setup form img, .nv-setup form h1, .nv-setup .login-subtitle { text-align: center; }
+.nv-setup form img { display: block; margin-left: auto; margin-right: auto; }
+.nv-setup p { text-transform: none; cursor: default; }
+.nv-setup__label { display: block; margin: 14px 0 6px; color: var(--nv-text); font-size: 13px; font-weight: 600; }
+.nv-setup__code { font-family: var(--nv-font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.nv-setup__hint { margin: 6px 0 0; color: var(--nv-muted); font-size: 12px; }
+.nv-setup__hint code { font-family: var(--nv-font-mono); font-size: 12px; }
+.nv-setup .button { margin-top: 20px; }

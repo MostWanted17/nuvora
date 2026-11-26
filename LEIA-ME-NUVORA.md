@@ -8,7 +8,7 @@
 Na pasta `app`:
 ```bash
 docker compose up -d --build
-docker compose logs nuvora   # palavra-passe inicial do utilizador "admin"
+docker compose logs nuvora   # código da configuração inicial (primeiro administrador)
 ```
 Abrir <http://localhost:8080>. Os ficheiros geridos ficam em `app/dados`.
 

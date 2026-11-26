@@ -54,6 +54,7 @@
 <script setup lang="ts">
 import { StatusError } from "@/api/utils";
 import * as auth from "@/utils/auth";
+import { required as setupRequired } from "@/api/setup";
 import {
   name,
   logoURL,
@@ -134,7 +135,13 @@ const submit = async (event: Event) => {
 };
 
 // Run hooks
-onMounted(() => {
+onMounted(async () => {
+  // Primeiro arranque: ainda não há administrador, mostrar a configuração.
+  if (await setupRequired()) {
+    router.replace({ path: "/setup" });
+    return;
+  }
+
   if (!recaptcha) return;
 
   window.grecaptcha.ready(function () {

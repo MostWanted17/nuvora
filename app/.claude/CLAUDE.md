@@ -14,4 +14,4 @@ Orientação para o Claude neste repositório (NUVORA).
 - Backend: `go build ./... && go vet ./... && go test ./...`. Em Windows, `TestScopedFs` e `TestRawArchiveDoesNotManufactureTraversal` falham por assumirem caminhos POSIX; correr os testes em Linux (ver abaixo) para o resultado de referência.
 - Frontend (em `frontend/`): `pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build`.
 - Docker: `docker compose up -d --build`, depois abrir <http://localhost:8080>.
-- Testes Go em Linux sem instalar nada: `docker run --rm -v "$PWD":/src -w /src golang:1.25-alpine go test ./...`.
+- Testes Go em Linux sem instalar nada: `docker run --rm -v "$PWD":/src -w /src golang:1.26-alpine go test ./...`.

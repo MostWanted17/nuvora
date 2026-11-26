@@ -1,0 +1,23 @@
+# NUVORA atrás do Caddy: HTTPS automático e HTTP redireccionado para HTTPS.
+#
+# NUVORA_DOMAIN=ficheiros.exemplo.pt  -> certificado Let's Encrypt (o domínio
+#                                        tem de apontar para este servidor e as
+#                                        portas 80/443 têm de estar abertas)
+# NUVORA_DOMAIN=localhost (omissão)   -> certificado da CA local do Caddy,
+#                                        útil para testar
+
+{$NUVORA_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Uploads grandes: ajuste ao seu caso.
+	request_body {
+		max_size 10GB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy nuvora:80
+}

@@ -244,6 +244,19 @@ user created with the credentials from options "username" and "password".`,
 
 		defer listener.Close()
 
+		// First-run setup: with no users yet, print a one-time code that the
+		// web interface asks for before creating the first administrator.
+		if code, cerr := fbhttp.NewSetupCode(); cerr == nil {
+			if required, serr := fbhttp.EnableSetup(st.Storage, code); serr != nil {
+				log.Printf("WARNING: could not check for first-run setup: %v", serr)
+			} else if required {
+				log.Println("================================================================")
+				log.Println(" NUVORA — configuração inicial")
+				log.Printf(" Abra a NUVORA no browser e use este código: %s", code)
+				log.Println("================================================================")
+			}
+		}
+
 		// Purge expired trash items for every user, not only when someone
 		// opens their trash.
 		janitorCtx, stopJanitor := context.WithCancel(context.Background())
@@ -502,23 +515,16 @@ func quickSetup(v *viper.Viper, s *storage.Storage) error {
 	username := v.GetString("username")
 	password := v.GetString("password")
 
+	// Without a password given on the command line or in the environment, no
+	// account is created here: the first administrator is created in the web
+	// interface, protected by a one-time setup code (see fbhttp.EnableSetup).
 	if password == "" {
-		var pwd string
-		pwd, err = users.RandomPwd(set.MinimumPasswordLength)
-		if err != nil {
-			return err
-		}
-
-		log.Printf("User '%s' initialized with randomly generated password: %s\n", username, pwd)
-		password, err = users.ValidateAndHashPwd(pwd, set.MinimumPasswordLength)
-		if err != nil {
-			return err
-		}
-	} else {
-		log.Printf("User '%s' initialize wth user-provided password\n", username)
+		log.Println("Nenhum administrador definido: a configuração inicial é feita na interface web")
+		return nil
 	}
+	log.Printf("Administrador '%s' criado com a palavra-passe indicada", username)
 
-	if username == "" || password == "" {
+	if username == "" {
 		log.Fatal("username and password cannot be empty during quick setup")
 	}
 

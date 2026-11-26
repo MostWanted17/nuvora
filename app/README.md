@@ -13,7 +13,9 @@ docker compose up -d --build
 docker compose logs nuvora   # mostra a palavra-passe inicial do utilizador "admin"
 ```
 
-Abra <http://localhost:8080> e inicie sessão com `admin` e a palavra-passe mostrada nos registos. Altere-a logo em **Definições → Perfil**.
+Abra <http://localhost:8080>. No primeiro arranque aparece o ecrã **Configuração inicial**: introduza o código mostrado nos registos (`docker compose logs nuvora`) e crie o administrador. O código só serve uma vez.
+
+Com HTTPS (proxy Caddy incluído): `NUVORA_DOMAIN=ficheiros.exemplo.pt docker compose --profile https up -d`. Ver [docs/producao.md](docs/producao.md).
 
 - Os ficheiros geridos ficam na pasta `./dados` (montada em `/srv` no contentor).
 - A base de dados e a configuração ficam nos volumes `nuvora-database` e `nuvora-config`.
