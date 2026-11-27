@@ -1,7 +1,6 @@
 package fbhttp
 
 import (
-	"time"
 	"encoding/json"
 	"errors"
 	"log"
@@ -9,6 +8,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gorilla/mux"
 	"golang.org/x/text/cases"

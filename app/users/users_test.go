@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nuvora/files"
 	"github.com/spf13/afero"
+	"nuvora/files"
 )
 
 // TestUserCleanFs verifies that Clean builds the user filesystem according to the

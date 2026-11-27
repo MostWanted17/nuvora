@@ -82,10 +82,7 @@ import { files as api } from "@/api";
 import buttons from "@/utils/buttons";
 import url from "@/utils/url";
 import ace, { Ace } from "ace-builds";
-// Modos e temas servidos pela própria NUVORA (sem CDN externa, compatível com a CSP).
-import "ace-builds/esm-resolver";
 import "ace-builds/src-noconflict/ext-language_tools";
-import modelist from "ace-builds/src-noconflict/ext-modelist";
 import DOMPurify from "dompurify";
 
 import Breadcrumbs from "@/components/Breadcrumbs.vue";
@@ -95,6 +92,8 @@ import { useAuthStore } from "@/stores/auth";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
 import { getEditorTheme } from "@/utils/theme";
+// Modos e temas servidos pela própria NUVORA (sem CDN, compatível com a CSP).
+import { modeForPath } from "@/utils/ace";
 import { marked } from "marked";
 import markedKatex from "marked-katex-extension";
 import { inject, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
@@ -221,7 +220,9 @@ const initEditor = (fileContent: string) => {
     showPrintMargin: false,
     readOnly: fileStore.req?.type === "textImmutable",
     theme: getEditorTheme(authStore.user?.aceEditorTheme ?? ""),
-    mode: modelist.getModeForPath(fileStore.req!.name).mode,
+    mode: modeForPath(fileStore.req!.name),
+    // Sem workers de validação: evita empacotar ~1 MB por linguagem.
+    useWorker: false,
     wrap: true,
     enableBasicAutocompletion: true,
     enableLiveAutocompletion: true,

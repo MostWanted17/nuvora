@@ -11,10 +11,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/mholt/archives"
 	"nuvora/files"
 	"nuvora/fileutils"
 	"nuvora/users"
-	"github.com/mholt/archives"
 )
 
 func parseQueryFiles(r *http.Request, f *files.FileInfo, _ *users.User) ([]string, error) {

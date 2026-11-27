@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"nuvora/files"
 	"github.com/spf13/afero"
+	"nuvora/files"
 )
 
 // maxPatchDrainBytes bounds how much of a rejected PATCH body is discarded to

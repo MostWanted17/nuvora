@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
 	fberrors "nuvora/errors"
 	"nuvora/share"
 	"nuvora/users"
-	"golang.org/x/crypto/bcrypt"
 )
 
 // shareResponse is the client-facing representation of a share. It deliberately

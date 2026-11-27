@@ -12,13 +12,13 @@ import (
 	"testing"
 
 	"github.com/asdine/storm/v3"
+	"github.com/spf13/afero"
 	"nuvora/files"
 	"nuvora/settings"
 	"nuvora/share"
 	"nuvora/storage"
 	"nuvora/storage/bolt"
 	"nuvora/users"
-	"github.com/spf13/afero"
 )
 
 // symlinkShareStorage builds a storage whose single user is rooted at a real

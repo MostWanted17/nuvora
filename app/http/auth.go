@@ -20,8 +20,8 @@ import (
 
 	fbAuth "nuvora/auth"
 	fberrors "nuvora/errors"
-	"nuvora/settings"
 	"nuvora/sessions"
+	"nuvora/settings"
 	"nuvora/users"
 )
 

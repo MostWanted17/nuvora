@@ -3,10 +3,10 @@ package users
 import (
 	"path/filepath"
 
+	"github.com/spf13/afero"
 	fberrors "nuvora/errors"
 	"nuvora/files"
 	"nuvora/rules"
-	"github.com/spf13/afero"
 )
 
 // ViewMode describes a view mode.

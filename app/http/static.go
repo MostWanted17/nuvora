@@ -1,7 +1,6 @@
 package fbhttp
 
 import (
-	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"path"
@@ -123,8 +123,14 @@ func getStaticHandlers(store *storage.Storage, server *settings.Server, assetsFs
 			return http.StatusNotFound, nil
 		}
 
-		const maxAge = 86400 // 1 day
-		w.Header().Set("Cache-Control", fmt.Sprintf("public, max-age=%v", maxAge))
+		// Os ficheiros em assets/ têm um hash do conteúdo no nome: nunca mudam,
+		// por isso o browser pode guardá-los um ano sem voltar a perguntar.
+		if strings.HasPrefix(r.URL.Path, "assets/") {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else {
+			const maxAge = 86400 // 1 day
+			w.Header().Set("Cache-Control", fmt.Sprintf("public, max-age=%v", maxAge))
+		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 
 		if d.settings.Branding.Files != "" {
@@ -143,39 +149,26 @@ func getStaticHandlers(store *storage.Storage, server *settings.Server, assetsFs
 			}
 		}
 
-		if !strings.HasSuffix(r.URL.Path, ".js") {
-			http.FileServer(http.FS(assetsFs)).ServeHTTP(w, r)
-			return 0, nil
-		}
-
-		f, err := assetsFs.Open(r.URL.Path + ".gz")
-		if err != nil {
-			return http.StatusNotFound, err
-		}
-		defer f.Close()
-
-		acceptEncoding := r.Header.Get("Accept-Encoding")
-		if strings.Contains(acceptEncoding, "gzip") {
-			w.Header().Set("Content-Encoding", "gzip")
-			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-
-			if _, err := io.Copy(w, f); err != nil {
-				return http.StatusInternalServerError, err
-			}
-		} else {
-			gzReader, err := gzip.NewReader(f)
-			if err != nil {
-				return http.StatusInternalServerError, err
-			}
-			defer gzReader.Close()
-
-			w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-
-			if _, err := io.Copy(w, gzReader); err != nil {
-				return http.StatusInternalServerError, err
+		// Versão pré-comprimida (.gz, gerada no build) quando o browser aceita
+		// gzip; caso contrário, ou se não houver .gz, o ficheiro original.
+		w.Header().Add("Vary", "Accept-Encoding")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			if f, err := assetsFs.Open(r.URL.Path + ".gz"); err == nil {
+				defer f.Close()
+				ctype := mime.TypeByExtension(path.Ext(r.URL.Path))
+				if ctype == "" {
+					ctype = "application/octet-stream"
+				}
+				w.Header().Set("Content-Type", ctype)
+				w.Header().Set("Content-Encoding", "gzip")
+				if _, err := io.Copy(w, f); err != nil {
+					return 0, err
+				}
+				return 0, nil
 			}
 		}
 
+		http.FileServer(http.FS(assetsFs)).ServeHTTP(w, r)
 		return 0, nil
 	}, "/static/", store, server)
 

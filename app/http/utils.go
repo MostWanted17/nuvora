@@ -1,6 +1,7 @@
 package fbhttp
 
 import (
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	gopath "path"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	libErrors "nuvora/errors"
 	imgErrors "nuvora/img"
@@ -56,14 +58,42 @@ func cleanSeparators(name, sep string) string {
 	return gopath.Clean(name)
 }
 
-func renderJSON(w http.ResponseWriter, _ *http.Request, data interface{}) (int, error) {
+// jsonGzipMin is the smallest JSON body worth compressing; below it the gzip
+// header and the CPU cost outweigh the saving.
+const jsonGzipMin = 1024
+
+var gzipWriters = sync.Pool{New: func() any {
+	zw, _ := gzip.NewWriterLevel(nil, gzip.BestSpeed)
+	return zw
+}}
+
+func renderJSON(w http.ResponseWriter, r *http.Request, data interface{}) (int, error) {
 	marsh, err := json.Marshal(data)
 
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}
 
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	h := w.Header()
+	h.Set("Content-Type", "application/json; charset=utf-8")
+	h.Add("Vary", "Accept-Encoding")
+
+	// Listagens grandes chegam a ~1 MB de JSON muito repetitivo; comprimido
+	// fica ~30x mais pequeno. BestSpeed: quase todo o ganho, pouco CPU.
+	if r != nil && len(marsh) >= jsonGzipMin && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		h.Set("Content-Encoding", "gzip")
+		zw := gzipWriters.Get().(*gzip.Writer)
+		defer gzipWriters.Put(zw)
+		zw.Reset(w)
+		if _, err := zw.Write(marsh); err != nil {
+			return 0, err
+		}
+		if err := zw.Close(); err != nil {
+			return 0, err
+		}
+		return 0, nil
+	}
+
 	if _, err := w.Write(marsh); err != nil {
 		// The status line is already on the wire, so there is no error status
 		// left to send: a failed write here means the client hung up. Report it

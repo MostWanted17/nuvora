@@ -16,6 +16,7 @@
 - [NUVORA em produção](producao.md) — lista de verificação de segurança para pôr a
   NUVORA na Internet.
 - [Resolução de problemas](resolucao-problemas.md)
+- [Desempenho](desempenho.md) — comparação com o File Browser original e melhorias propostas.
 
 ## Administrar
 

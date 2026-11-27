@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nuvora/files"
 	"github.com/spf13/afero"
+	"nuvora/files"
 )
 
 // failingOpenFs wraps an afero.Fs and makes Open fail for one specific path,

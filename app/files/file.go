@@ -22,9 +22,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/spf13/afero"
 	fberrors "nuvora/errors"
 	"nuvora/rules"
-	"github.com/spf13/afero"
 )
 
 var (
@@ -231,8 +231,12 @@ func (i *FileInfo) detectType(modify, saveContent, readHeader bool, calcImgRes b
 
 	mimetype := mime.TypeByExtension(i.Extension)
 
+	// Reading the first bytes means opening the file, which dominates the
+	// cost of listing large folders. Only do it when the extension does not
+	// already settle the type below (video, audio, image, pdf and text are
+	// decided by the MIME type alone).
 	var buffer []byte
-	if readHeader {
+	if readHeader && !mimeDecidesType(mimetype) {
 		buffer = i.readFirstBytes()
 
 		if mimetype == "" {
@@ -284,6 +288,17 @@ func (i *FileInfo) detectType(modify, saveContent, readHeader bool, calcImgRes b
 	}
 
 	return nil
+}
+
+// mimeDecidesType reports whether detectType can classify a file from its
+// MIME type alone, without reading its content.
+func mimeDecidesType(mimetype string) bool {
+	for _, p := range []string{"video", "audio", "image", "text"} {
+		if strings.HasPrefix(mimetype, p) {
+			return true
+		}
+	}
+	return strings.HasSuffix(mimetype, "pdf")
 }
 
 func calculateImageResolution(fSys afero.Fs, filePath string) (*ImageResolution, error) {

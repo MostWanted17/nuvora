@@ -13,6 +13,14 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - **Limite de tentativas de login:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas), resposta 429 e mensagem na interface.
 - `NUVORA_DATA_DIR` para escolher a pasta de ficheiros no `compose.yaml`; os scripts de cópia de segurança respeitam-na.
 
+### Desempenho
+
+- Editor empacota só os modos de linguagem mais usados (sem CDN): imagem Docker de 101 para 53 MB.
+- Respostas JSON da API comprimidas com gzip; CSS/SVG/JSON pré-comprimidos; assets com hash em cache `immutable` de um ano.
+- Listagens só lêem o conteúdo dos ficheiros quando a extensão não decide o tipo (≈1,7× mais pedidos por segundo).
+- Removido o build "legacy" para browsers antigos.
+- Relatório em `docs/desempenho.md`.
+
 ### Documentação e repositório
 
 - Documentação reescrita em português: guia do utilizador, instalação, administração, autenticação, personalização, execução de comandos, resolução de problemas.

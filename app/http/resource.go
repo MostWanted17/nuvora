@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shirou/gopsutil/v4/disk"
+	"github.com/spf13/afero"
 	fberrors "nuvora/errors"
 	"nuvora/files"
 	"nuvora/fileutils"
-	"github.com/shirou/gopsutil/v4/disk"
-	"github.com/spf13/afero"
 )
 
 var resourceGetHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
