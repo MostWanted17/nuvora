@@ -36,7 +36,7 @@ externa.
 Precisa apenas do [Docker](https://docs.docker.com/get-docker/) (com Docker Compose).
 
 ```bash
-git clone <endereço-deste-repositório> nuvora
+git clone https://github.com/MostWanted17/nuvora.git nuvora
 cd nuvora/app
 docker compose up -d --build
 docker compose logs nuvora        # mostra o código de configuração inicial

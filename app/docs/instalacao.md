@@ -25,7 +25,7 @@ repositório (demora alguns minutos na primeira vez).
 ## Instalar
 
 ```bash
-git clone <endereço-deste-repositório> nuvora
+git clone https://github.com/MostWanted17/nuvora.git nuvora
 cd nuvora/app
 docker compose up -d --build
 ```
