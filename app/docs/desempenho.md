@@ -104,16 +104,36 @@ Medido depois, com o mesmo método e os mesmos dados:
 O editor continua a colorir as linguagens incluídas (p. ex. Go); as outras abrem
 como texto simples.
 
-**Proposta 5a também aplicada:** o resultado da varredura usada pelos Recentes e
-pelo Acesso rápido fica em cache por utilizador durante 60 s e é invalidado por
-qualquer alteração feita através da NUVORA (carregar, apagar, mover, mudar
-utilizadores ou regras). Alterações feitas directamente no disco aparecem ao fim
-de até 60 s. Ainda não medido sob carga: espera-se que os pedidos repetidos
-deixem de custar ~0,4 s de CPU. As propostas 5b, 6 e 8 continuam por fazer.
+### Índice de ficheiros (propostas 5 e 6)
+
+Recentes, Acesso rápido e pesquisa passaram a usar um índice em memória
+(`fileindex/`) em vez de percorrerem o disco em cada pedido:
+
+- é construído no primeiro pedido (0,22 s para 25 000 ficheiros);
+- cada alteração feita através da NUVORA (carregar, criar, mudar o nome, mover,
+  copiar, apagar, restaurar do Lixo, comandos) faz voltar a ler só os caminhos
+  alterados, no pedido seguinte;
+- alterações feitas directamente no disco aparecem na reconstrução em segundo
+  plano, que um pedido inicia quando o índice tem mais de 5 minutos; até lá
+  continua a ser servida a versão anterior;
+- as regras de acesso e o Lixo são aplicados a cada pedido, por utilizador;
+- limite de 1 000 000 de entradas por índice (cerca de 100 bytes cada).
+
+Medido com 25 400 entradas, 5 pedidos em paralelo:
+
+| | Antes (percorre o disco) | Com índice |
+|---|---:|---:|
+| Recentes | 12 req/s · ~425 ms de CPU por pedido | **164 req/s · 34 ms** |
+| Acesso rápido | 12 req/s · ~435 ms de CPU por pedido | **153 req/s · 33 ms** |
+| Pesquisa | 10 req/s · ~520 ms de CPU por pedido | **210 req/s · 24 ms** |
+| RAM do processo com o índice | 13 MB | 27 MB |
+
+Também deixa de haver o limite de 20 000 entradas que podia esconder ficheiros
+recentes em árvores grandes. Só a proposta 8 continua por fazer.
 
 ## Melhorias propostas
 
-Ordenadas por relação ganho/esforço. As 1, 2, 3, 4, 5a e 7 já foram aplicadas (ver
+Ordenadas por relação ganho/esforço. As 1 a 7 já foram aplicadas (ver
 acima).
 
 ### 1. Empacotar só os modos de editor necessários — *pequeno esforço, grande ganho*

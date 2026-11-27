@@ -14,6 +14,7 @@ import (
 	"github.com/spf13/afero"
 
 	"nuvora/diskcache"
+	"nuvora/files"
 	"nuvora/settings"
 	"nuvora/storage"
 	"nuvora/storage/bolt"
@@ -65,9 +66,12 @@ func TestResourceCopyDoesNotDereferenceEscapingSymlink(t *testing.T) {
 	}
 	// The user's scope is the real on-disk userScope. customFSUser.Get wraps it
 	// in a ScopedFs, mirroring production (users.User init).
+	// Same file system as production (users.User.Clean without external
+	// symlinks), so real paths resolve to userScope.
 	st.Users = &customFSUser{
-		Store: st.Users,
-		fs:    afero.NewBasePathFs(afero.NewOsFs(), userScope),
+		Store:          st.Users,
+		fs:             files.NewScopedFs(afero.NewOsFs(), userScope),
+		followExternal: true,
 	}
 
 	signed := signToken(t, perm, key)
@@ -139,9 +143,12 @@ func scopedUserStorage(t *testing.T, userScope string, perm users.Permissions, k
 	if err := st.Settings.Save(&settings.Settings{Key: key}); err != nil {
 		t.Fatalf("failed to save settings: %v", err)
 	}
+	// Same file system as production (users.User.Clean without external
+	// symlinks), so real paths resolve to userScope.
 	st.Users = &customFSUser{
-		Store: st.Users,
-		fs:    afero.NewBasePathFs(afero.NewOsFs(), userScope),
+		Store:          st.Users,
+		fs:             files.NewScopedFs(afero.NewOsFs(), userScope),
+		followExternal: true,
 	}
 	return st
 }

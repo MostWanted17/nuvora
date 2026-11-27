@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -56,18 +56,24 @@ var searchHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *dat
 			}
 		}
 	}()
-	query := r.URL.Query().Get("query")
+	match := search.Matcher(r.URL.Query().Get("query"))
+	scope := slashClean(r.URL.Path)
 
-	err := search.Search(ctx, d.user.Fs, r.URL.Path, query, d, func(path string, f os.FileInfo) error {
-		select {
-		case <-ctx.Done():
-		case response <- map[string]interface{}{
-			"dir":  f.IsDir(),
-			"path": path,
-		}:
+	snap, err := userIndex(d)
+	if err == nil {
+	results:
+		for _, e := range snap.Under(scope) {
+			if !d.Check(e.Path) || !match(e.Path) {
+				continue
+			}
+			rel := strings.TrimPrefix(strings.TrimPrefix(e.Path, scope), "/")
+			select {
+			case <-ctx.Done():
+				break results
+			case response <- map[string]interface{}{"dir": e.Dir, "path": rel}:
+			}
 		}
-		return context.Cause(ctx)
-	})
+	}
 	close(response)
 	wg.Wait()
 	if err == nil {

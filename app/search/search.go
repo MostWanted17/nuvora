@@ -21,7 +21,7 @@ type searchOptions struct {
 // Search searches for a query in a fs.
 func Search(ctx context.Context,
 	fs afero.Fs, scope, query string, checker rules.Checker, found func(path string, f os.FileInfo) error) error {
-	search := parseSearch(query)
+	match := Matcher(query)
 
 	scope = filepath.ToSlash(filepath.Clean(scope))
 	scope = path.Join("/", scope)
@@ -43,35 +43,50 @@ func Search(ctx context.Context,
 			return nil
 		}
 
-		if len(search.Conditions) > 0 {
-			match := false
+		if !match(fPath) {
+			return nil
+		}
+		return found(relativePath, f)
+	})
+}
 
-			for _, t := range search.Conditions {
-				if t(fPath) {
-					match = true
+// Matcher returns a function reporting whether the file or folder at p (a
+// slash path) matches query: any "type:" condition and any search term in the
+// name.
+func Matcher(query string) func(p string) bool {
+	search := parseSearch(query)
+	terms := search.Terms
+	if !search.CaseSensitive {
+		terms = make([]string, len(search.Terms))
+		for i, t := range search.Terms {
+			terms[i] = strings.ToLower(t)
+		}
+	}
+	return func(p string) bool {
+		if len(search.Conditions) > 0 {
+			ok := false
+			for _, c := range search.Conditions {
+				if c(p) {
+					ok = true
 					break
 				}
 			}
-
-			if !match {
-				return nil
+			if !ok {
+				return false
 			}
 		}
-
-		if len(search.Terms) > 0 {
-			for _, term := range search.Terms {
-				_, fileName := path.Split(fPath)
-				if !search.CaseSensitive {
-					fileName = strings.ToLower(fileName)
-					term = strings.ToLower(term)
-				}
-				if strings.Contains(fileName, term) {
-					return found(relativePath, f)
-				}
-			}
-			return nil
+		if len(terms) == 0 {
+			return true
 		}
-
-		return found(relativePath, f)
-	})
+		_, name := path.Split(p)
+		if !search.CaseSensitive {
+			name = strings.ToLower(name)
+		}
+		for _, t := range terms {
+			if strings.Contains(name, t) {
+				return true
+			}
+		}
+		return false
+	}
 }

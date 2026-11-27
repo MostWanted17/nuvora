@@ -10,8 +10,6 @@ import (
 	"net/http"
 	"os"
 	gopath "path"
-	"path/filepath"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -386,47 +384,27 @@ var starredDeleteHandler = withUser(func(_ http.ResponseWriter, r *http.Request,
 const (
 	recentDefaultLimit = 50
 	recentMaxLimit     = 200
-	// recentScanBudget caps how many entries one request may visit so a very
-	// large tree cannot turn this endpoint into an expensive full scan.
-	recentScanBudget = 20000
 )
 
-var errScanBudget = errors.New("scan budget reached")
-
-// fileCandidate is a regular file found while walking the user's tree.
+// fileCandidate is a regular file the user may see.
 type fileCandidate struct {
 	path string
 	mod  time.Time
 	size int64
 }
 
-// walkUserFiles lists the files the user may see (rules and trash applied),
-// visiting at most recentScanBudget entries.
-func walkUserFiles(d *data) ([]fileCandidate, error) {
-	var found []fileCandidate
-	visited := 0
-	err := afero.Walk(d.user.Fs, "/", func(fPath string, info os.FileInfo, err error) error {
-		visited++
-		if visited > recentScanBudget {
-			return errScanBudget
-		}
-		if err != nil || info == nil {
-			return nil
-		}
-		fPath = slashClean(fPath)
-		if !d.Check(fPath) {
-			if info.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if !info.IsDir() {
-			found = append(found, fileCandidate{path: fPath, mod: info.ModTime(), size: info.Size()})
-		}
-		return nil
-	})
-	if err != nil && !errors.Is(err, errScanBudget) {
+// userFiles lists the files the user may see (rules and trash applied), from
+// the in-memory index.
+func userFiles(d *data) ([]fileCandidate, error) {
+	snap, err := userIndex(d)
+	if err != nil {
 		return nil, err
+	}
+	var found []fileCandidate
+	for _, e := range snap.Entries {
+		if !e.Dir && d.Check(e.Path) {
+			found = append(found, fileCandidate{path: e.Path, mod: e.Mod, size: e.Size})
+		}
 	}
 	return found, nil
 }
@@ -437,11 +415,10 @@ var recentHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *dat
 		limit = min(v, recentMaxLimit)
 	}
 
-	cached, err := cachedUserFiles(d)
+	found, err := userFiles(d)
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}
-	found := slices.Clone(cached)
 
 	sort.Slice(found, func(i, j int) bool { return found[i].mod.After(found[j].mod) })
 	if len(found) > limit {
@@ -479,7 +456,7 @@ var quickAccessHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 {
 		limit = min(v, 12)
 	}
-	found, err := cachedUserFiles(d)
+	found, err := userFiles(d)
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}

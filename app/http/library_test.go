@@ -338,7 +338,7 @@ func TestPurgeExpiredTrashForAllUsers(t *testing.T) {
 	}
 }
 
-func TestRecentUsesCacheUntilSomethingChanges(t *testing.T) {
+func TestRecentAndSearchFollowChangesMadeThroughNuvora(t *testing.T) {
 	scope, st, token := libSetup(t)
 	libWriteFile(t, filepath.Join(scope, "a.txt"), "a")
 
@@ -350,20 +350,38 @@ func TestRecentUsesCacheUntilSomethingChanges(t *testing.T) {
 		}
 		return len(list)
 	}
+	searchFor := func(q string) string {
+		return libDo(t, st, token, searchHandler, "/api/search", http.MethodGet, "/api/search/?query="+q).Body.String()
+	}
 	if n := count(); n != 1 {
 		t.Fatalf("want 1 file, got %d", n)
 	}
 
-	// A file written directly on disk is not seen while the cache is valid.
-	libWriteFile(t, filepath.Join(scope, "b.txt"), "b")
+	// A file written directly on disk only appears after the periodic rebuild.
+	libWriteFile(t, filepath.Join(scope, "pasta", "b.txt"), "b")
 	if n := count(); n != 1 {
-		t.Fatalf("cache not used: got %d files", n)
+		t.Fatalf("index not used: got %d files", n)
 	}
 
-	// Any change made through the API invalidates the cache.
-	noop := func(http.ResponseWriter, *http.Request, *data) (int, error) { return http.StatusNoContent, nil }
-	libDo(t, st, token, noop, "", http.MethodPost, "/api/resources/x")
+	// A change reported by an API request is picked up on the next read.
+	noop := withUser(func(http.ResponseWriter, *http.Request, *data) (int, error) { return http.StatusNoContent, nil })
+	libDo(t, st, token, noop, "/api/resources", http.MethodPost, "/api/resources/pasta/")
 	if n := count(); n != 2 {
-		t.Fatalf("cache not invalidated after write: got %d files", n)
+		t.Fatalf("change not applied: got %d files", n)
+	}
+	if out := searchFor("b.txt"); !strings.Contains(out, `"path":"pasta/b.txt"`) {
+		t.Fatalf("search did not find new file: %s", out)
+	}
+
+	// Deleting through the API removes it.
+	if err := os.RemoveAll(filepath.Join(scope, "pasta")); err != nil {
+		t.Fatal(err)
+	}
+	libDo(t, st, token, noop, "/api/resources", http.MethodDelete, "/api/resources/pasta")
+	if out := searchFor("b"); strings.Contains(out, "b.txt") {
+		t.Fatalf("deleted file still found: %s", out)
+	}
+	if out := searchFor("type:txt"); !strings.Contains(out, `"path":"a.txt"`) {
+		t.Fatalf("type condition: %s", out)
 	}
 }

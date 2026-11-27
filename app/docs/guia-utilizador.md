@@ -118,6 +118,10 @@ Use a caixa de pesquisa no topo (ou Ctrl+Shift+F). A pesquisa procura pelo nome
 dentro da pasta actual e das subpastas. Pode filtrar por tipo (imagens, vídeo,
 áudio, PDF) com os botões que aparecem.
 
+A pesquisa, os Recentes e o Acesso rápido usam um índice. O que faz na NUVORA
+aparece de imediato; ficheiros copiados directamente para o disco do servidor
+(fora da NUVORA) podem demorar alguns minutos a aparecer.
+
 ## Definições pessoais
 
 Em **Definições → Perfil**:

@@ -107,13 +107,14 @@ func handle(fn handleFunc, prefix string, store *storage.Storage, server *settin
 			return
 		}
 
-		status, err := fn(w, r, &data{
+		d := &data{
 			Runner:   &runner.Runner{Enabled: server.EnableExec, Settings: settings},
 			store:    store,
 			settings: settings,
 			server:   server,
-		})
-		invalidateScanCacheOnWrite(r)
+		}
+		status, err := fn(w, r, d)
+		reportFileChanges(r, prefix, d)
 
 		if status >= 400 || err != nil {
 			clientIP := realip.FromRequest(r)
