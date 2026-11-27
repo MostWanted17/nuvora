@@ -1,0 +1,57 @@
+name: Reportar um erro
+description: Algo não funciona como devia na NUVORA.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar. **Não reporte aqui problemas de segurança**: siga o ficheiro `SECURITY.md` do repositório (aviso privado).
+  - type: checkboxes
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Procurei nas issues existentes e não encontrei este erro.
+          required: true
+        - label: Estou a usar a versão mais recente do ramo `main`.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão
+      description: "Saída de `docker compose exec nuvora nuvora version` ou o commit usado."
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Como instalou
+      options:
+        - Docker Compose (compose.yaml do repositório)
+        - Docker Compose com o proxy HTTPS (perfil https)
+        - Binário compilado a partir do código
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: O que aconteceu?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: O que esperava que acontecesse?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Passos para reproduzir
+      description: Partindo de uma instalação nova, o mínimo de passos para ver o erro.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Registos
+      description: "Saída relevante de `docker compose logs nuvora`. Remova tokens, palavras-passe e nomes de ficheiros privados."
+      render: text

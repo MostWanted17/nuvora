@@ -1,19 +1,42 @@
 <p align="center">
-  <img src="../branding/banner.svg" width="480" alt="NUVORA"/>
+  <img src="../branding/banner.svg" width="420" alt="NUVORA"/>
 </p>
 
-NUVORA é uma plataforma de gestão de ficheiros na nuvem, instalada no seu próprio servidor: carregar, transferir, pré-visualizar, editar e partilhar ficheiros numa pasta, através de uma interface web.
+# Documentação da NUVORA
 
-![Os meus ficheiros](static/ficheiros.jpg)
+## Utilizar
 
-## Contents
+- [Guia do utilizador](guia-utilizador.md) — interface, carregar, partilhar, Lixo,
+  atalhos.
 
-- [Installation](installation.md)
-- [Customization](customization.md)
-- [Authentication](authentication.md)
-- [Command Execution](command-execution.md)
-- [Deployment](deployment.md)
-- [Troubleshooting](troubleshooting.md)
-- [Command Line Usage](cli/nuvora.md)
+## Instalar e operar
 
-Project-level documents live in the repository root: [README](../README.md), [Building NUVORA](../CONTRIBUTING.md), [Security Policy](../SECURITY.md), [Code of Conduct](../CODE-OF-CONDUCT.md), [Changelog](../CHANGELOG.md) and [License](../LICENSE).
+- [Instalação](instalacao.md) — Docker, configuração inicial, HTTPS, actualizar,
+  cópias de segurança.
+- [NUVORA em produção](producao.md) — lista de verificação de segurança para pôr a
+  NUVORA na Internet.
+- [Resolução de problemas](resolucao-problemas.md)
+
+## Administrar
+
+- [Administração](administracao.md) — utilizadores, âmbitos, permissões, regras,
+  sessões, limite de tentativas, linha de comandos.
+- [Métodos de autenticação](autenticacao.md) — JSON, proxy/SSO, hook, sem
+  autenticação.
+- [Personalização](personalizacao.md) — nome, logótipo, cores.
+- [Execução de comandos](execucao-comandos.md) — desligada por omissão; riscos.
+- [Linha de comandos (referência)](cli/nuvora.md) — gerada automaticamente, em
+  inglês.
+
+## Segurança
+
+- [Política de segurança](../../SECURITY.md)
+- [Teste interno e registo de riscos](riscos.md)
+
+## Projecto
+
+- [README](../../README.md) — o que é a NUVORA e a sua origem no File Browser.
+- [Contribuir](../../CONTRIBUTING.md) · [Alterações](../CHANGELOG.md) ·
+  [Licença](../../LICENSE) · [NOTICE](../../NOTICE)
+- [Histórico de desenvolvimento](historico/README.md) — relatórios das fases de
+  redesenho e auditoria.

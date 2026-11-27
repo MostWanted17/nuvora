@@ -13,12 +13,14 @@ archive=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 
 docker compose stop nuvora
 trap 'docker compose start nuvora >/dev/null' EXIT
-mkdir -p dados
+[ -f .env ] && . ./.env
+mkdir -p "${NUVORA_DATA_DIR:-./dados}"
+dados=$(cd "${NUVORA_DATA_DIR:-./dados}" && pwd)
 
 docker run --rm \
   -v nuvora_nuvora-database:/restore/database \
   -v nuvora_nuvora-config:/restore/config \
-  -v "$(pwd)/dados":/restore/dados \
+  -v "$dados":/restore/dados \
   -v "$archive":/in.tar.gz:ro \
   busybox:1.37.0-musl sh -c '
     set -e

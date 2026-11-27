@@ -121,6 +121,7 @@
     "username": "Nome do usuário",
     "usernameTaken": "Nome de usuário já existe",
     "wrongCredentials": "Ops! Dados incorretos.",
+    "tooManyAttempts": "Muitas tentativas falhadas. Aguarde alguns minutos e tente novamente.",
     "passwordTooShort": "Password must be at least {min} characters",
     "logout_reasons": {
       "inactivity": "You have been logged out due to inactivity."
@@ -282,7 +283,6 @@
   },
   "sidebar": {
     "help": "Ajuda",
-    "hugoNew": "Hugo New",
     "login": "Login",
     "logout": "Sair",
     "myFiles": "Arquivos",

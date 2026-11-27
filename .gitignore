@@ -5,3 +5,6 @@ app/dados/
 .claude/settings.local.json
 app/.claude/settings.local.json
 backups/
+
+# Variáveis locais do docker compose
+app/.env

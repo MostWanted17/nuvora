@@ -640,9 +640,9 @@ main {
 .nv-setup form { max-width: 420px; text-align: left; }
 .nv-setup form img, .nv-setup form h1, .nv-setup .login-subtitle { text-align: center; }
 .nv-setup form img { display: block; margin-left: auto; margin-right: auto; }
-.nv-setup p { text-transform: none; cursor: default; }
+#login.nv-setup p { text-transform: none; cursor: default; }
 .nv-setup__label { display: block; margin: 14px 0 6px; color: var(--nv-text); font-size: 13px; font-weight: 600; }
 .nv-setup__code { font-family: var(--nv-font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.nv-setup__hint { margin: 6px 0 0; color: var(--nv-muted); font-size: 12px; }
+#login.nv-setup .nv-setup__hint { text-align: left; font-weight: 400; margin: 6px 0 0; color: var(--nv-muted); font-size: 12px; }
 .nv-setup__hint code { font-family: var(--nv-font-mono); font-size: 12px; }
 .nv-setup .button { margin-top: 20px; }

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Cópia de segurança da NUVORA: base de dados, configuração e ficheiros.
+# Cópia de segurança da NUVORA: base de dados, configuração e ficheiros
+# (pasta ./dados ou NUVORA_DATA_DIR, também lida do ficheiro .env).
 #
 #   scripts/backup.sh [pasta-destino]      (por omissão ./backups)
 #
@@ -13,6 +14,8 @@ dest=${1:-./backups}
 mkdir -p "$dest"
 dest=$(cd "$dest" && pwd)
 name="nuvora-$(date +%Y%m%d-%H%M%S).tar.gz"
+[ -f .env ] && . ./.env
+dados=$(cd "${NUVORA_DATA_DIR:-./dados}" && pwd)
 
 docker compose stop nuvora
 trap 'docker compose start nuvora >/dev/null' EXIT
@@ -20,7 +23,7 @@ trap 'docker compose start nuvora >/dev/null' EXIT
 docker run --rm \
   -v nuvora_nuvora-database:/backup/database:ro \
   -v nuvora_nuvora-config:/backup/config:ro \
-  -v "$(pwd)/dados":/backup/dados:ro \
+  -v "$dados":/backup/dados:ro \
   -v "$dest":/out \
   busybox:1.37.0-musl tar czf "/out/$name" -C /backup database config dados
 

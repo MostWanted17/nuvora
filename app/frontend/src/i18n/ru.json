@@ -285,7 +285,6 @@
   "sidebar": {
     "diskUsed": "{used} of {total} used",
     "help": "Помощь",
-    "hugoNew": "Hugo New",
     "login": "Войти",
     "logout": "Выйти",
     "myFiles": "Файлы",

@@ -37,9 +37,39 @@ ficheiros.exemplo.pt {
 Com nginx, use `proxy_pass http://127.0.0.1:8080;`, `client_max_body_size`
 adequado e `proxy_request_buffering off;` para uploads grandes.
 
-Recomendado no proxy: limitação de pedidos (sobretudo em `/api/login`) e, se a
-NUVORA não for pública, autenticação adicional (VPN, SSO/IdP com MFA ou lista de
-IPs).
+A NUVORA já limita as tentativas de início de sessão por utilizador e por IP (ver
+[Administração](administracao.md#limite-de-tentativas-de-login)). Mesmo assim,
+recomenda-se:
+
+- se a NUVORA não for pública, autenticação adicional à frente (VPN, lista de IPs
+  ou SSO com MFA através do [método proxy](autenticacao.md#cabeçalho-do-proxy));
+- bloqueio de IPs persistente com fail2ban (abaixo) se estiver exposta à Internet.
+
+### fail2ban
+
+Filtro (`/etc/fail2ban/filter.d/nuvora.conf`):
+
+```ini
+[Definition]
+datepattern = %%Y/%%m/%%d %%H:%%M:%%S
+failregex   = /api/login: (403|429) <HOST>
+```
+
+Jail (`/etc/fail2ban/jail.d/nuvora.conf`), lendo os registos do Docker:
+
+```ini
+[nuvora]
+enabled  = true
+backend  = auto
+logpath  = /var/lib/docker/containers/*/*-json.log
+filter   = nuvora
+port     = http,https
+maxretry = 10
+findtime = 10m
+bantime  = 1h
+```
+
+Atrás do proxy incluído, o IP registado é o do cliente real.
 
 ## 2. Contentor
 
@@ -72,6 +102,8 @@ conhecidos. Não configure hooks de autenticação nem comandos por utilizador.
 - Contas individuais; nada de credenciais partilhadas.
 - Dê a cada utilizador o âmbito (pasta) mínimo e só as permissões necessárias.
 - Mantenha `followExternalSymlinks` desligado.
+- Deixe o registo de utilizadores desligado; se o ligar, active a criação
+  automática de pastas (ver [Administração](administracao.md#registo-de-novos-utilizadores)).
 - O primeiro administrador é criado no ecrã **Configuração inicial**, com o código
   de uso único escrito nos registos (`docker compose logs nuvora`). Faça-o logo
   após instalar.
@@ -104,7 +136,7 @@ Ver [riscos.md](riscos.md): resultados do teste interno e riscos por aceitar.
 ## Lista de verificação
 
 - [ ] Reverse proxy com HTTPS; HTTP redireccionado; porta 8080 não exposta.
-- [ ] Limitação de pedidos e, se aplicável, autenticação adicional no proxy.
+- [ ] fail2ban ou equivalente e, se aplicável, autenticação adicional no proxy.
 - [ ] Executor de comandos e hooks desligados.
 - [ ] Configuração inicial concluída; contas individuais com âmbito mínimo.
 - [ ] Cópias de segurança cifradas, com retenção definida e restauro testado.

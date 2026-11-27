@@ -1,20 +1,21 @@
 # NUVORA — teste de segurança interno e registo de riscos
 
-Data: 2026-11-26. Versão testada: ramo `main` com configuração inicial, proxy
+Datas: 2026-11-26 e 2026-11-27 (repetição após o limite de tentativas). Versão
+testada: ramo `main` com configuração inicial, limite de tentativas de login, proxy
 Caddy e Go 1.26.
 
 > **Importante:** este é um teste interno feito pela equipa de desenvolvimento
 > (com apoio de IA), não um teste de intrusão independente. Não substitui um
-> pentest externo. A aceitação formal dos riscos residuais abaixo é uma decisão
-> do responsável pelo sistema, não deste documento.
+> pentest externo. A aceitação dos riscos residuais abaixo é uma decisão de
+> quem opera cada instalação, não deste documento.
 
 ## 1. Âmbito e método
 
 Ambiente limpo (`docker compose -p nuvora-teste --profile https up`), sem dados.
 Testes manuais com browser e `curl` contra a aplicação (porta 8080) e o proxy
 (HTTPS 8443), com um administrador e um utilizador comum (`bob`, âmbito `/bob`).
-Análise estática de dependências: `govulncheck` (0 vulnerabilidades alcançáveis)
-e `pnpm audit --prod`.
+Análise de dependências: `govulncheck` (0 vulnerabilidades alcançáveis pelo
+código) e `pnpm audit` (0 vulnerabilidades), a 2026-11-27.
 
 ## 2. Resultados
 
@@ -30,20 +31,27 @@ e `pnpm audit --prod`.
 | 8 | Utilizador comum: promover-se a admin ou mudar o âmbito | 403 |
 | 9 | Path traversal (`../`, `%2f`, `%2e%2e`, `....//`) em `/api/raw` e `/api/resources` | Sem fuga; redirecciona para a interface |
 | 10 | Symlinks no âmbito a apontar para fora (ficheiro, `/etc/passwd`, pasta) | 403 |
-| 11 | Partilhar ficheiro fora do âmbito | Sem fuga |
+| 11 | Utilizador comum cria partilha de ficheiro fora do âmbito (`/segredo.txt`, `..%2f`) | 404 / redireccionado; nenhuma partilha criada |
+| 11b | Path traversal dentro de uma partilha pública (`/api/public/dl/<hash>/..%2f...`, `%2e%2e`, a seguir redireccionamentos) | 404; sem fuga |
 | 12 | HTML carregado e aberto em linha (XSS armazenado) | Servido com `CSP: script-src 'none'` e `nosniff`; scripts não correm |
 | 13 | Corpo de login com 2 MB | Recusado |
 | 14 | HTTP → HTTPS, HSTS, cabeçalhos de segurança | 308 para HTTPS; HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, COOP presentes |
 | 15 | Contentor | UID 1000, raiz só de leitura, sem capabilities |
+| 16 | Força bruta no login: 6 tentativas erradas seguidas | 5 × 403, depois 429 com `Retry-After: 30` |
+| 17 | Palavra-passe certa durante o bloqueio, a partir de outro IP | 429 (o bloqueio por utilizador não se contorna mudando de IP) |
+| 18 | Outro utilizador durante o bloqueio | Não afectado (200) |
+| 19 | Ecrã de configuração inicial em telemóvel e tema claro | Correcto |
 
-Correcção feita durante o teste: nenhuma de segurança. (Foi corrigido um defeito
-visual no ecrã de configuração.)
+Correcções feitas a partir destes testes: limite de tentativas de login (R1);
+defeitos visuais no ecrã de configuração.
 
 ## 3. Riscos residuais
 
 | ID | Risco | Prob. | Impacto | Mitigação actual | Recomendação |
 |----|-------|-------|---------|------------------|--------------|
-| R1 | Força bruta no login: não há limite de tentativas na aplicação (6 tentativas em ~2 s) | Média | Alto | Mínimo de 12 caracteres | Limitar pedidos no proxy ou firewall (p. ex. fail2ban sobre os registos), ou VPN/SSO com MFA |
+| R1 | Força bruta no login | Baixa | Alto | **Mitigado:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas); mínimo de 12 caracteres e palavras-passe comuns recusadas | fail2ban para bloqueio persistente de IPs |
+| R1b | Um atacante pode bloquear temporariamente a conta de alguém falhando de propósito | Média | Baixo | Bloqueio por utilizador limitado a 15 min | Aceitável; SSO/VPN à frente se for um problema |
+| R1c | Com a porta exposta sem proxy, o IP vem de `X-Forwarded-For` e pode ser falsificado, anulando o limite por IP | Média | Baixo | O limite por utilizador mantém-se | Usar sempre o proxy (o Caddy incluído substitui o cabeçalho) |
 | R2 | Sem autenticação de dois factores | Média | Alto | Palavras-passe longas, sessões de 2 h revogáveis | MFA no proxy (SSO/IdP) se a NUVORA for acessível da Internet |
 | R3 | O código de configuração inicial aparece nos registos | Baixa | Alto | Uso único, ~59 bits, só válido sem utilizadores | Concluir a configuração logo após instalar; restringir acesso aos registos |
 | R4 | Ficheiros HTML de utilizadores abertos na mesma origem | Baixa | Médio | CSP `script-src 'none'` e `nosniff` | Aceitável; não desactivar a CSP |
@@ -54,6 +62,9 @@ visual no ecrã de configuração.)
 
 ## 4. Decisão
 
+Cada instalação deve registar a sua decisão sobre cada risco. Copie esta tabela
+para a sua documentação interna:
+
 | Risco | Decisão (aceitar / mitigar / transferir) | Responsável | Data |
 |-------|------------------------------------------|-------------|------|
-| R1–R8 | _por preencher_ | | |
+| R1–R8 | | | |

@@ -81,7 +81,9 @@
 import { files as api } from "@/api";
 import buttons from "@/utils/buttons";
 import url from "@/utils/url";
-import ace, { Ace, version as ace_version } from "ace-builds";
+import ace, { Ace } from "ace-builds";
+// Modos e temas servidos pela própria NUVORA (sem CDN externa, compatível com a CSP).
+import "ace-builds/esm-resolver";
 import "ace-builds/src-noconflict/ext-language_tools";
 import modelist from "ace-builds/src-noconflict/ext-modelist";
 import DOMPurify from "dompurify";
@@ -171,11 +173,6 @@ onMounted(() => {
       }
     }
   });
-
-  ace.config.set(
-    "basePath",
-    `https://cdn.jsdelivr.net/npm/ace-builds@${ace_version}/src-min-noconflict/`
-  );
 
   if (!layoutStore.loading) {
     initEditor(fileContent);

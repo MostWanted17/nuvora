@@ -391,7 +391,7 @@ func getServerSettings(v *viper.Viper, st *storage.Storage) (*settings.Server, e
 		log.Println("WARNING: Command Runner feature enabled!")
 		log.Println("WARNING: This feature has known security vulnerabilities and should not")
 		log.Println("WARNING: you fully understand the risks involved. For more information")
-		log.Println("WARNING: read docs/command-execution.md before enabling it.")
+		log.Println("WARNING: read docs/execucao-comandos.md before enabling it.")
 	}
 
 	if server.FollowExternalSymlinks {

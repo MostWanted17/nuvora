@@ -2,7 +2,7 @@
 
 ## NUVORA 1.0.0 (por lançar)
 
-Primeira versão com a marca NUVORA, derivada do projecto open source descrito em [NOTICE](NOTICE).
+Primeira versão com a marca NUVORA, derivada do projecto open source descrito em [NOTICE](../NOTICE).
 
 ### Instalação e segurança
 
@@ -10,6 +10,16 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Proxy HTTPS opcional (Caddy) no `compose.yaml`, perfil `https`, com HSTS e redireccionamento HTTP → HTTPS.
 - Compilação com Go 1.26.
 - Teste de segurança interno e registo de riscos em `docs/riscos.md`.
+- **Limite de tentativas de login:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas), resposta 429 e mensagem na interface.
+- `NUVORA_DATA_DIR` para escolher a pasta de ficheiros no `compose.yaml`; os scripts de cópia de segurança respeitam-na.
+
+### Documentação e repositório
+
+- Documentação reescrita em português: guia do utilizador, instalação, administração, autenticação, personalização, execução de comandos, resolução de problemas.
+- README explica a origem no File Browser: o que foi reaproveitado e o que é novo.
+- `LICENSE`, `NOTICE`, `SECURITY.md`, `CONTRIBUTING.md` e `CODE_OF_CONDUCT.md` na raiz do repositório; CI em `.github/workflows/ci.yaml` (frontend, backend, govulncheck, pnpm audit, imagem Docker).
+- Removida a infra-estrutura de publicação herdada (GoReleaser, imagem s6, Homebrew, imagens Docker Hub de terceiros) e instruções de instalação que apontavam para pacotes inexistentes.
+- Relatórios das fases de desenvolvimento movidos para `docs/historico`.
 
 ### Interface
 

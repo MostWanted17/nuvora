@@ -16,36 +16,13 @@ tasks:
       GIT_COMMIT:
         sh: git log -n 1 --format=%h
       VERSION:
-        sh: git describe --tags --abbrev=0 --match=v* | cut -c 2-
+        sh: git describe --tags --abbrev=0 --match=v* 2>/dev/null | cut -c 2- || echo dev
 
   build:
     desc: Build both frontend and backend
     cmds:
       - task: build:frontend
       - task: build:backend
-
-  release:make:
-    internal: true
-    prompt: Do you wish to proceed?
-    cmds:
-      - pnpm dlx commit-and-tag-version -s
-
-  release:dry-run:
-    internal: true
-    cmds:
-      - pnpm dlx commit-and-tag-version --dry-run --skip
-
-  release:
-    desc: Create a new release
-    cmds:
-      - task: docs:cli:generate
-      - git add docs/cli
-      - |
-        if [[ `git status docs/cli --porcelain` ]]; then
-          git commit -m 'chore(docs): update CLI documentation'
-        fi
-      - task: release:dry-run
-      - task: release:make
 
   docs:cli:generate:
     cmds:

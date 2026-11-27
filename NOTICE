@@ -1,0 +1,25 @@
+NUVORA
+Copyright 2026 NUVORA
+
+This product is a derivative work of File Browser
+(https://github.com/filebrowser/filebrowser),
+Copyright 2018 File Browser Contributors, licensed under the
+Apache License, Version 2.0. See the LICENSE file.
+
+NUVORA is not affiliated with or endorsed by the File Browser authors.
+
+Modifications by NUVORA include:
+- a new user interface and visual identity (NUVORA design system), with
+  Portuguese (Portugal) as the primary language;
+- Recent files, Starred items, Trash with automatic purge, Quick access and
+  Owner column, with their HTTP API;
+- a first-run setup screen to create the first administrator;
+- revocable sessions, login rate limiting, security headers and a hardened
+  container configuration with an optional HTTPS reverse proxy (Caddy);
+- the command-line tool renamed to `nuvora` and environment variables to
+  NUVORA_*;
+- a self-contained Docker build, backup and restore scripts, and new
+  documentation.
+
+Third-party components bundled in the frontend and backend are listed in
+app/go.mod and app/frontend/package.json, each under its own license.

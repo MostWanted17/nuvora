@@ -285,7 +285,6 @@
   "sidebar": {
     "diskUsed": "{used} of {total} used",
     "help": "Palīdzība",
-    "hugoNew": "Hugo Jauns",
     "login": "Pieteikties",
     "logout": "Atteikties",
     "myFiles": "Mani faili",

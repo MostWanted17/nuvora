@@ -1,18 +1,22 @@
 package fbhttp
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/golang-jwt/jwt/v5/request"
+	"github.com/tomasen/realip"
 
 	fbAuth "nuvora/auth"
 	fberrors "nuvora/errors"
@@ -179,8 +183,28 @@ func withAdmin(fn handleFunc) handleFunc {
 
 func loginHandler(tokenExpireTime time.Duration) handleFunc {
 	return func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		// Lê o corpo uma vez para saber o nome de utilizador (limite de
+		// tentativas) e devolve-o intacto ao método de autenticação.
+		var username string
 		if r.Body != nil {
-			r.Body = http.MaxBytesReader(w, r.Body, maxAuthBodySize)
+			raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxAuthBodySize))
+			if err != nil {
+				return http.StatusBadRequest, nil
+			}
+			var cred struct {
+				Username string `json:"username"`
+			}
+			_ = json.Unmarshal(raw, &cred)
+			username = cred.Username
+			r.Body = io.NopCloser(bytes.NewReader(raw))
+		}
+
+		now := time.Now()
+		userKey := loginUserKey(username)
+		ipKey := realip.FromRequest(r)
+		if wait := max(loginUserLimiter.wait(userKey, now), loginIPLimiter.wait(ipKey, now)); wait > 0 {
+			w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+			return http.StatusTooManyRequests, nil
 		}
 
 		auther, err := d.store.Auth.Get(d.settings.AuthMethod)
@@ -191,11 +215,15 @@ func loginHandler(tokenExpireTime time.Duration) handleFunc {
 		user, err := auther.Auth(r, d.store.Users, d.settings, d.server)
 		switch {
 		case errors.Is(err, os.ErrPermission):
+			loginUserLimiter.fail(userKey, now)
+			loginIPLimiter.fail(ipKey, now)
+			log.Printf("Início de sessão falhado para %q de %s", username, ipKey)
 			return http.StatusForbidden, nil
 		case err != nil:
 			return http.StatusInternalServerError, err
 		}
 
+		loginUserLimiter.success(userKey)
 		return printToken(w, r, d, user, tokenExpireTime)
 	}
 }

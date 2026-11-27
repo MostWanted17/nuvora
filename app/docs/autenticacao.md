@@ -1,0 +1,118 @@
+# Métodos de autenticação
+
+A NUVORA tem quatro métodos de autenticação. O método por omissão (**JSON**, nome e
+palavra-passe guardados na NUVORA) serve a maioria dos casos.
+
+Os comandos `nuvora config set` abaixo alteram a base de dados, por isso com Docker
+correm com o serviço parado:
+
+```bash
+docker compose stop nuvora
+docker compose run --rm --no-deps --entrypoint nuvora nuvora \
+  config set --auth.method=json -d /database/nuvora.db
+docker compose up -d
+```
+
+Nos exemplos seguintes abreviamos para `nuvora config set ...`.
+
+## JSON (omissão)
+
+Utilizadores e palavras-passe (bcrypt) ficam na base de dados da NUVORA. Inclui o
+[limite de tentativas](administracao.md#limite-de-tentativas-de-login).
+
+```bash
+nuvora config set --auth.method=json
+```
+
+Pode juntar **reCAPTCHA** ao ecrã de início de sessão:
+
+```bash
+nuvora config set --auth.method=json \
+  --recaptcha.key CHAVE-DO-SITE --recaptcha.secret CHAVE-PRIVADA
+# outro fornecedor compatível:
+nuvora config set --recaptcha.host https://recaptcha.net
+```
+
+O reCAPTCHA carrega código da Google no browser; a política de segurança (CSP) da
+NUVORA pode ter de ser ajustada para o permitir.
+
+## Cabeçalho do proxy
+
+Para usar o início de sessão de um proxy ou fornecedor de identidade (SSO, por
+exemplo Authelia ou oauth2-proxy), o proxy envia o nome do utilizador num cabeçalho:
+
+```bash
+nuvora config set --auth.method=proxy --auth.header=X-Forwarded-User
+```
+
+> **Atenção:** a NUVORA confia cegamente nesse cabeçalho. Se for possível chegar à
+> NUVORA sem passar pelo proxy, qualquer pessoa pode enviar o cabeçalho e entrar
+> como qualquer utilizador, incluindo o administrador. Garanta que a porta da
+> NUVORA não é acessível directamente e que o proxy substitui o cabeçalho vindo do
+> cliente.
+
+Este é o método recomendado para ter **autenticação de dois factores**: o fornecedor
+de identidade trata do MFA e a NUVORA recebe só o utilizador.
+
+## Hook (script externo)
+
+A NUVORA entrega o nome e a palavra-passe a um programa seu, que decide se o
+utilizador entra:
+
+```bash
+nuvora config set --auth.method=hook --auth.command="/usr/local/bin/nuvora-auth.sh"
+```
+
+O programa recebe `USERNAME` e `PASSWORD` como variáveis de ambiente e escreve linhas
+`chave=valor`:
+
+| Linha | Efeito |
+|-------|--------|
+| `hook.action=auth` | Aceita; cria ou actualiza o utilizador. |
+| `hook.action=block` | Recusa o início de sessão. |
+| `hook.action=pass` | Usa a validação interna da NUVORA. |
+
+Com `auth` pode ainda definir o utilizador:
+
+```
+user.perm.admin=false
+user.perm.create=true
+user.perm.rename=true
+user.perm.modify=true
+user.perm.delete=true
+user.perm.share=true
+user.perm.download=true
+user.scope=/equipa
+user.locale=pt-pt
+user.viewMode=list
+user.singleClick=false
+user.hideDotfiles=true
+```
+
+> **Atenção:** `USERNAME` e `PASSWORD` vêm de quem tenta entrar. A NUVORA executa o
+> programa sem shell, mas o seu script deve tratá-los como dados não confiáveis:
+> use sempre aspas (`"$USERNAME"`) e nunca os passe a `eval`, `sh -c` ou
+> substituição de comandos, ou qualquer pedido de login passa a executar código no
+> servidor.
+
+Exemplo mínimo em shell (substitua a verificação pela sua):
+
+```sh
+#!/bin/sh
+if [ "$USERNAME" = "ana" ] && verificar-no-ldap "$USERNAME" "$PASSWORD"; then
+  echo "hook.action=auth"
+  echo "user.scope=/ana"
+else
+  echo "hook.action=block"
+fi
+```
+
+## Sem autenticação
+
+```bash
+nuvora config set --auth.method=noauth
+```
+
+Toda a gente que chegue à NUVORA entra como o utilizador com id 1 (normalmente o
+administrador). Só faz sentido num computador pessoal sem rede ou atrás de um proxy
+com a sua própria autenticação. **Nunca** com a NUVORA acessível a outras pessoas.

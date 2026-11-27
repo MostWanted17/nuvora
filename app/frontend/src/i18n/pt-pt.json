@@ -15,7 +15,7 @@
     "folder": "Pasta",
     "fullScreen": "Alternar ecrã inteiro",
     "hideDotfiles": "Ocultar ficheiros começados por ponto",
-    "info": "Info",
+    "info": "Informações",
     "more": "Mais",
     "move": "Mover",
     "moveFile": "Mover ficheiro",
@@ -29,8 +29,8 @@
     "rename": "Mudar o nome",
     "replace": "Substituir",
     "reportIssue": "Reportar problema",
-    "resumeTransfer": "Resume previous transfer",
-    "resumeTransferTooltip": "Skip all conflicting files, except the ones that are smaller on the server as we suppose that their transfert has been interrupted.",
+    "resumeTransfer": "Retomar transferência anterior",
+    "resumeTransferTooltip": "Saltar todos os ficheiros em conflito, excepto os que são mais pequenos no servidor, porque supomos que a transferência foi interrompida.",
     "save": "Guardar",
     "schedule": "Agendar",
     "search": "Pesquisar",
@@ -123,6 +123,7 @@
     "username": "Nome de utilizador",
     "usernameTaken": "O nome de utilizador já existe",
     "wrongCredentials": "Credenciais erradas",
+    "tooManyAttempts": "Demasiadas tentativas falhadas. Aguarde alguns minutos e tente de novo.",
     "passwordTooShort": "A palavra-passe tem de ter pelo menos {min} caracteres",
     "logout_reasons": {
       "inactivity": "Foi terminada a sessão por inactividade."
@@ -193,7 +194,7 @@
   },
   "settings": {
     "aceEditorTheme": "Editor de temas audaz",
-    "admin": "Admin",
+    "admin": "Administrador",
     "administrator": "Administrador",
     "allowCommands": "Executar comandos",
     "allowEdit": "Editar, mudar o nome e eliminar ficheiros ou pastas",
@@ -202,7 +203,7 @@
     "allowSignup": "Permitir que utilizadores se registem",
     "hideLoginButton": "Ocultar o botão de início de sessão nas páginas públicas",
     "avoidChanges": "(deixe em branco para evitar alterações)",
-    "branding": "Branding",
+    "branding": "Personalização",
     "brandingDirectoryPath": "Caminho da pasta da marca",
     "brandingHelp": "Pode personalizar a aparência da instânciado seu NUVORA\nao alterar o seu nome, alterar o logótipo, adicionar estilos personalizados e até mesmo desactivar links externos para o Github.\nPara mais informação acerca de personalização de marca, por favor, veja {0}.",
     "changePassword": "Alterar Palavra-passe",
@@ -247,7 +248,7 @@
       "execute": "Executar comandos",
       "modify": "Editar ficheiros",
       "rename": "Mudar o nome ou mover ficheiros e pastas",
-      "share": "Share files (require download permission)"
+      "share": "Partilhar ficheiros (requer permissão de transferência)"
     },
     "permissions": "Permissões",
     "permissionsHelp": "Pode definir um utilizador um administrador ou escolher as permissões individualmente. Se escolher \"Administrador\", todas as outras opções serão automaticamente marcadas. A gestão de utilizadores continua a ser um privilégio de um administrador.\n",
@@ -264,9 +265,6 @@
     "shareManagement": "Gestão de Partilhas",
     "shareDeleted": "Partilha eliminada!",
     "singleClick": "Utilizar cliques únicos para abrir ficheiros e pastas",
-    "sunsetBody": "This project is being wound down. It is archived on 2026-09-01, after which there will be no further releases, bug fixes, or security fixes. Existing releases and Docker images stay online. Do not expose this instance directly to the internet without authentication in front of it.",
-    "sunsetLink": "Read the project status, known unfixed security issues, and hardening guidance",
-    "sunsetTitle": "NUVORA is being archived",
     "themes": {
       "default": "Predefinição do sistema",
       "dark": "Escuro",
@@ -288,7 +286,6 @@
   "sidebar": {
     "diskUsed": "{used} of {total} used",
     "help": "Ajuda",
-    "hugoNew": "Hugo New",
     "login": "Iniciar sessão",
     "logout": "Sair",
     "myFiles": "Os meus ficheiros",

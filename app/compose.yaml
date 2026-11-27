@@ -10,7 +10,7 @@
 # Na primeira execução, abra a NUVORA no browser para criar o administrador.
 # O código de configuração pedido está nos registos:  docker compose logs nuvora
 #
-# Os ficheiros geridos ficam em ./dados (montado em /srv).
+# Os ficheiros geridos ficam em ./dados (montado em /srv); mude com NUVORA_DATA_DIR.
 #
 # Por omissão a porta só aceita ligações deste computador (127.0.0.1).
 # Em produção, coloque um reverse proxy com HTTPS à frente (ver
@@ -30,7 +30,7 @@ services:
     ports:
       - "${NUVORA_BIND:-127.0.0.1}:${NUVORA_HTTP_PORT:-8080}:80"
     volumes:
-      - ./dados:/srv
+      - ${NUVORA_DATA_DIR:-./dados}:/srv
       - nuvora-config:/config
       - nuvora-database:/database
     environment:
