@@ -63,6 +63,7 @@ nuvora [flags]
       --disableTypeDetectionByHeader   disables type detection by reading file headers
       --followExternalSymlinks         follow symlinks whose target is outside the user scope (unsafe)
   -h, --help                           help for nuvora
+      --imageMemory int                memory in MB that images being resized may use at once (default 512)
       --imageProcessors int            image processors count (default 4)
   -k, --key string                     tls key
   -l, --log string                     log output (default "stdout")

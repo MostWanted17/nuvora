@@ -19,6 +19,9 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Respostas JSON da API comprimidas com gzip; CSS/SVG/JSON pré-comprimidos; assets com hash em cache `immutable` de um ano.
 - Listagens só lêem o conteúdo dos ficheiros quando a extensão não decide o tipo (≈1,7× mais pedidos por segundo).
 - Removido o build "legacy" para browsers antigos.
+- As listagens deixaram de procurar legendas para cada vídeo; procuram-nas só ao abrir o vídeo.
+- Miniaturas limitadas também por memória (`--imageMemory`, 512 MB por omissão) e canceladas quando o browser desiste do pedido.
+- Só pt-PT e inglês no pacote inicial; as outras línguas carregam-se quando escolhidas (login: 453 → 295 KB).
 - Recentes, Acesso rápido e pesquisa usam um índice de ficheiros em memória, actualizado a cada alteração feita na NUVORA e reconstruído em segundo plano a cada 5 minutos de uso (≈13× mais pedidos por segundo com 25 000 ficheiros).
 - Relatório em `docs/desempenho.md`.
 

@@ -46,6 +46,7 @@ var (
 		"disable-exec":                     "disableExec",
 		"disable-type-detection-by-header": "disableTypeDetectionByHeader",
 		"img-processors":                   "imageProcessors",
+		"img-memory":                       "imageMemory",
 		"cache-dir":                        "cacheDir",
 		"redis-cache-url":                  "redisCacheUrl",
 		"token-expiration-time":            "tokenExpirationTime",
@@ -92,6 +93,7 @@ func init() {
 	flags.String("cacheDir", "", "file cache directory (disabled if empty)")
 	flags.String("redisCacheUrl", "", "redis cache URL (for multi-instance deployments), e.g. redis://user:pass@host:port")
 	flags.Int("imageProcessors", 4, "image processors count")
+	flags.Int("imageMemory", img.DefaultMemoryBudget>>20, "memory in MB that images being resized may use at once")
 	addServerFlags(flags)
 }
 
@@ -169,7 +171,7 @@ user created with the credentials from options "username" and "password".`,
 		if imgWorkersCount < 1 {
 			return errors.New("image resize workers count could not be < 1")
 		}
-		imageService := img.New(imgWorkersCount)
+		imageService := img.NewWithMemory(imgWorkersCount, v.GetInt("imageMemory")<<20)
 
 		var fileCache diskcache.Interface = diskcache.NewNoOp()
 		cacheDir := v.GetString("cacheDir")

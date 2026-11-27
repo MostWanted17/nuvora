@@ -1,42 +1,51 @@
 import dayjs from "dayjs";
 import { createI18n } from "vue-i18n";
 
-import("dayjs/locale/ar");
-import("dayjs/locale/bg");
-import("dayjs/locale/ca");
-import("dayjs/locale/cs");
-import("dayjs/locale/de");
-import("dayjs/locale/el");
-import("dayjs/locale/en");
-import("dayjs/locale/es");
-import("dayjs/locale/fr");
-import("dayjs/locale/he");
-import("dayjs/locale/hr");
-import("dayjs/locale/hu");
-import("dayjs/locale/is");
-import("dayjs/locale/it");
-import("dayjs/locale/ja");
-import("dayjs/locale/ko");
-import("dayjs/locale/lv");
-import("dayjs/locale/nb");
-import("dayjs/locale/nl");
-import("dayjs/locale/nl-be");
-import("dayjs/locale/pl");
-import("dayjs/locale/pt-br");
-import("dayjs/locale/pt");
-import("dayjs/locale/ro");
-import("dayjs/locale/ru");
-import("dayjs/locale/sk");
-import("dayjs/locale/sv");
-import("dayjs/locale/tr");
-import("dayjs/locale/uk");
-import("dayjs/locale/vi");
-import("dayjs/locale/zh-cn");
-import("dayjs/locale/zh-tw");
+// NUVORA: só o pt-PT (omissão) e o inglês (recurso) vão no pacote inicial.
+// As outras línguas, e os formatos de data do dayjs, são carregados quando
+// escolhidos (antes eram todas carregadas em todas as páginas).
+import en from "./en.json";
+import ptPT from "./pt-pt.json";
 
-// All i18n resources specified in the plugin `include` option can be loaded
-// at once using the import syntax
-import messages from "@intlify/unplugin-vue-i18n/messages";
+type Loader = () => Promise<{ default: unknown }>;
+
+const messageLoaders = import.meta.glob([
+  "./*.json",
+  "!./en.json",
+  "!./pt-pt.json",
+]) as Record<string, Loader>;
+
+const dayjsLoaders = import.meta.glob(
+  "/node_modules/dayjs/locale/{ar,bg,ca,cs,de,el,en,es,fa,fr,he,hr,hu,is,it,ja,ko,lv,nb,nl,nl-be,pl,pt-br,pt,ro,ru,sk,sv,tr,uk,vi,zh-cn,zh-tw}.js"
+) as Record<string, Loader>;
+
+const messages = { en, "pt-pt": ptPT };
+
+async function loadMessages(locale: string) {
+  // @ts-expect-error incorrect type when legacy
+  if (i18n.global.availableLocales.includes(locale)) return;
+  const load = messageLoaders[`./${locale}.json`];
+  if (!load) return;
+  const mod = await load();
+  // @ts-expect-error messages are plain JSON
+  i18n.global.setLocaleMessage(locale, mod.default);
+}
+
+// dayjs names some locales differently (pt-pt → pt, sv-se → sv, no → nb).
+function dayjsName(locale: string) {
+  const aliases: Record<string, string> = { no: "nb", "pt-pt": "pt" };
+  const candidates = [aliases[locale] ?? locale, locale.split("-")[0]];
+  return candidates.find(
+    (c) => `/node_modules/dayjs/locale/${c}.js` in dayjsLoaders
+  );
+}
+
+async function loadDayjs(locale: string) {
+  const name = dayjsName(locale);
+  if (!name) return;
+  await dayjsLoaders[`/node_modules/dayjs/locale/${name}.js`]();
+  dayjs.locale(name);
+}
 
 export function detectLocale() {
   // locale is an RFC 5646 language tag
@@ -178,8 +187,11 @@ export const isRtl = (locale?: string) => {
   return rtlLanguages.includes(locale || i18n.global.locale.value);
 };
 
-export function setLocale(locale: string) {
-  dayjs.locale(locale);
+export async function setLocale(locale: string) {
+  await Promise.all([
+    loadMessages(locale).catch(() => undefined),
+    loadDayjs(locale).catch(() => undefined),
+  ]);
   // according to doc u only need .value if legacy: false but they lied
   // https://vue-i18n.intlify.dev/guide/essentials/scope.html#local-scope-1
   // @ts-expect-error incorrect type when legacy

@@ -28,15 +28,42 @@ const (
 	MaxImageHeight = 10000
 )
 
+// DefaultMemoryBudget is the memory that images being resized may use at
+// the same time. A decoded image takes width × height × 4 bytes (a 24
+// megapixel photo ≈ 96 MB), so a count of workers alone does not bound memory.
+const DefaultMemoryBudget = 512 << 20
+
 // Service
 type Service struct {
-	sem semaphore.Semaphore
+	sem    semaphore.Semaphore
+	mem    semaphore.Semaphore
+	budget int
 }
 
+// New returns a service with the given number of workers and the default
+// memory budget.
 func New(workers int) *Service {
-	return &Service{
-		sem: semaphore.New(workers),
+	return NewWithMemory(workers, DefaultMemoryBudget)
+}
+
+// NewWithMemory returns a service that runs at most workers resizes at once,
+// and only as many as fit in budget bytes of decoded images. An image larger
+// than the whole budget runs alone.
+func NewWithMemory(workers, budget int) *Service {
+	if budget < 1 {
+		budget = DefaultMemoryBudget
 	}
+	return &Service{
+		sem:    semaphore.New(workers),
+		mem:    semaphore.New(budget),
+		budget: budget,
+	}
+}
+
+// decodedSize estimates the memory needed to decode an image.
+func (s *Service) decodedSize(cfg image.Config) int {
+	n := cfg.Width * cfg.Height * 4
+	return max(1, min(n, s.budget))
 }
 
 // Format is an image file format.
@@ -145,15 +172,20 @@ func WithQuality(quality Quality) Option {
 }
 
 func (s *Service) Resize(ctx context.Context, in io.Reader, width, height int, out io.Writer, options ...Option) error {
+	format, imgConfig, wrappedReader, err := s.detectFormat(in)
+	if err != nil {
+		return err
+	}
+
 	if err := s.sem.Acquire(ctx, 1); err != nil {
 		return err
 	}
 	defer s.sem.Release(1)
-
-	format, wrappedReader, err := s.detectFormat(in)
-	if err != nil {
+	weight := s.decodedSize(imgConfig)
+	if err := s.mem.Acquire(ctx, weight); err != nil {
 		return err
 	}
+	defer s.mem.Release(weight)
 
 	config := resizeConfig{
 		format:     format,
@@ -192,27 +224,27 @@ func (s *Service) Resize(ctx context.Context, in io.Reader, width, height int, o
 	return imaging.Encode(out, img, config.format.toImaging())
 }
 
-func (s *Service) detectFormat(in io.Reader) (Format, io.Reader, error) {
+func (s *Service) detectFormat(in io.Reader) (Format, image.Config, io.Reader, error) {
 	buf := &bytes.Buffer{}
 	r := io.TeeReader(in, buf)
 
 	imgConfig, imgFormat, err := image.DecodeConfig(r)
 	if err != nil {
-		return 0, nil, fmt.Errorf("%s: %w", err.Error(), ErrUnsupportedFormat)
+		return 0, imgConfig, nil, fmt.Errorf("%s: %w", err.Error(), ErrUnsupportedFormat)
 	}
 
 	// Check if image dimensions exceed maximum allowed size
 	if imgConfig.Width > MaxImageWidth || imgConfig.Height > MaxImageHeight {
-		return 0, nil, fmt.Errorf("image dimensions %dx%d exceed maximum %dx%d: %w",
+		return 0, imgConfig, nil, fmt.Errorf("image dimensions %dx%d exceed maximum %dx%d: %w",
 			imgConfig.Width, imgConfig.Height, MaxImageWidth, MaxImageHeight, ErrImageTooLarge)
 	}
 
 	format, err := ParseFormat(imgFormat)
 	if err != nil {
-		return 0, nil, ErrUnsupportedFormat
+		return 0, imgConfig, nil, ErrUnsupportedFormat
 	}
 
-	return format, io.MultiReader(buf, in), nil
+	return format, imgConfig, io.MultiReader(buf, in), nil
 }
 
 func getEmbeddedThumbnail(in io.Reader) ([]byte, io.Reader, error) {

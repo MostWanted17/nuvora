@@ -54,13 +54,10 @@ export default defineConfig(({ command }) => {
           },
           output: {
             manualChunks: (id) => {
-              // bundle dayjs files in a single chunk
-              // this avoids having small files for each locale
-              if (id.includes("dayjs/")) {
+              // dayjs core in its own chunk; each locale (and each
+              // translation) stays a separate chunk, loaded only when chosen.
+              if (id.includes("dayjs/") && !id.includes("/locale/")) {
                 return "dayjs";
-                // bundle i18n in a separate chunk
-              } else if (id.includes("i18n/")) {
-                return "i18n";
               }
             },
           },

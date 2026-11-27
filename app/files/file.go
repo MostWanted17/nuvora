@@ -247,7 +247,12 @@ func (i *FileInfo) detectType(modify, saveContent, readHeader bool, calcImgRes b
 	switch {
 	case strings.HasPrefix(mimetype, "video"):
 		i.Type = "video"
-		i.detectSubtitles()
+		// Subtitles are only needed when the video is opened. In a listing
+		// (currentDir set) looking them up meant scanning the folder once per
+		// video, which grows quadratically in folders with many videos.
+		if i.currentDir == nil {
+			i.detectSubtitles()
+		}
 		return nil
 	case strings.HasPrefix(mimetype, "audio"):
 		i.Type = "audio"
@@ -353,15 +358,9 @@ func (i *FileInfo) detectSubtitles() {
 
 	// detect multiple languages. Base*.vtt
 	parentDir := strings.TrimRight(i.Path, i.Name)
-	var dir []os.FileInfo
-	if len(i.currentDir) > 0 {
-		dir = i.currentDir
-	} else {
-		var err error
-		dir, err = afero.ReadDir(i.Fs, parentDir)
-		if err != nil {
-			return
-		}
+	dir, err := afero.ReadDir(i.Fs, parentDir)
+	if err != nil {
+		return
 	}
 
 	base := strings.TrimSuffix(i.Name, ext)

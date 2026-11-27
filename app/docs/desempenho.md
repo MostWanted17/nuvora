@@ -129,11 +129,33 @@ Medido com 25 400 entradas, 5 pedidos em paralelo:
 | RAM do processo com o índice | 13 MB | 27 MB |
 
 Também deixa de haver o limite de 20 000 entradas que podia esconder ficheiros
-recentes em árvores grandes. Só a proposta 8 continua por fazer.
+recentes em árvores grandes.
+
+### Outros pontos (proposta 8)
+
+- **Legendas:** as listagens deixaram de procurar legendas para cada vídeo (era
+  uma volta à pasta por vídeo). As legendas são procuradas só quando o vídeo é
+  aberto, que é onde são usadas.
+- **Miniaturas:** além do número de processos (`--imageProcessors`, 4), os
+  redimensionamentos em curso não podem ocupar mais de `--imageMemory` MB de
+  imagens descodificadas (512 por omissão; uma foto de 24 megapíxeis ocupa
+  ~96 MB). Uma imagem maior que o limite é processada sozinha. Um
+  redimensionamento pára se o browser deixar de pedir a miniatura (p. ex. ao
+  mudar de pasta). Em servidores com 1 GB de RAM, recomenda-se `--imageMemory 256`.
+- **Traduções:** o pacote inicial traz só pt-PT e inglês (recurso); as outras
+  línguas e os formatos de data do dayjs carregam-se quando o utilizador as
+  escolhe. Ecrã de login: 453 KB → **295 KB** transferidos.
+- **Paginação de listagens muito grandes: não aplicada.** Medido com 50 000
+  itens numa pasta: ler a pasta 0,30 s, gerar o JSON 0,12 s, 314 KB transferidos
+  com gzip. Ordenar exige ler a pasta inteira, por isso a paginação só pouparia a
+  geração do JSON e parte da transferência, e obrigaria a refazer a selecção de
+  todos os itens, a navegação por teclado e os contadores no frontend (que já
+  desenha a lista aos poucos). Fica como hipótese se aparecerem pastas com
+  centenas de milhares de itens.
 
 ## Melhorias propostas
 
-Ordenadas por relação ganho/esforço. As 1 a 7 já foram aplicadas (ver
+Ordenadas por relação ganho/esforço. Todas foram aplicadas, excepto a paginação do ponto 8 (ver
 acima).
 
 ### 1. Empacotar só os modos de editor necessários — *pequeno esforço, grande ganho*

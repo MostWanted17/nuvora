@@ -67,3 +67,29 @@ func TestListingReadsHeaderOnlyWhenExtensionIsNotEnough(t *testing.T) {
 		t.Errorf("opened %d files, want 3 (directory + 2 without decisive extension)", got)
 	}
 }
+
+func TestSubtitlesOnlyWhenOpeningTheVideo(t *testing.T) {
+	mem := afero.NewMemMapFs()
+	for _, f := range []string{"/v/filme.mp4", "/v/filme.pt.srt", "/v/outro.mkv"} {
+		if err := afero.WriteFile(mem, f, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir, err := NewFileInfo(&FileOptions{Fs: mem, Path: "/v", Expand: true, Checker: allowEverything{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range dir.Items {
+		if it.Subtitles != nil {
+			t.Errorf("%s: listing must not look up subtitles, got %v", it.Name, it.Subtitles)
+		}
+	}
+
+	file, err := NewFileInfo(&FileOptions{Fs: mem, Path: "/v/filme.mp4", Expand: true, Checker: allowEverything{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(file.Subtitles) != 1 || file.Subtitles[0] != "/v/filme.pt.srt" {
+		t.Fatalf("opening the video should find its subtitle, got %v", file.Subtitles)
+	}
+}
