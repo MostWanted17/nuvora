@@ -64,6 +64,12 @@ type Server struct {
 	TokenExpirationTime    string `json:"tokenExpirationTime"`
 	FollowExternalSymlinks bool   `json:"followExternalSymlinks"`
 
+	// AdminOnlyDir is a directory, relative to Root, that only administrators
+	// may see or change (for example the server's own file system mounted at
+	// "/servidor"). It is set at startup from --adminOnlyDir and never
+	// persisted. Empty disables it.
+	AdminOnlyDir string `json:"-"`
+
 	// CaseInsensitiveFs is detected from Root at startup rather than
 	// configured, and tells the rule checker to match paths case-insensitively.
 	// It is never persisted.

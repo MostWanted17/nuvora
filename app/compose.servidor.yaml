@@ -1,0 +1,30 @@
+# NUVORA — acesso de administrador a TODAS as pastas do servidor
+#
+#   docker compose -f compose.yaml -f compose.servidor.yaml up -d --build
+#
+# (ou, para não repetir os -f, ponha no .env:
+#   COMPOSE_FILE=compose.yaml:compose.servidor.yaml )
+#
+# O que muda em relação ao compose.yaml:
+#   - a raiz do servidor (/) aparece na NUVORA como a pasta /servidor;
+#   - só os administradores vêem e alteram /servidor; os outros utilizadores
+#     continuam limitados às suas pastas em ./dados;
+#   - a NUVORA corre como root dentro do contentor, com as capabilities
+#     necessárias para ler e escrever ficheiros de qualquer dono.
+#
+# ATENÇÃO: um administrador da NUVORA passa a controlar o servidor inteiro
+# (pode alterar /etc, chaves SSH, etc.). Leia docs/acesso-servidor.md antes de
+# usar: palavra-passe forte, HTTPS e poucos administradores.
+
+services:
+  nuvora:
+    user: "0:0"
+    command: ["--adminOnlyDir", "/servidor"]
+    volumes:
+      - /:/srv/servidor
+    cap_add:
+      - CHOWN # mudar o dono ao copiar/carregar
+      - DAC_OVERRIDE # ler e escrever ficheiros de outros donos
+      - DAC_READ_SEARCH # percorrer pastas de outros donos
+      - FOWNER # mudar permissões e datas de ficheiros de outros donos
+      - FSETID # manter setuid/setgid ao copiar

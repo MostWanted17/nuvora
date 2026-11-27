@@ -58,6 +58,7 @@ defeitos visuais no ecrã de configuração.
 | R5 | Token JWT guardado em `localStorage` (exposto se houver XSS) | Baixa | Alto | CSP restritiva, sessões curtas, revogação | Manter dependências actualizadas |
 | R6 | Chave de assinatura na base de dados | Baixa | Alto | Volume protegido | Cifrar cópias de segurança; acesso restrito ao anfitrião |
 | R7 | Certificado: em `localhost` o Caddy usa uma CA local não confiada pelos browsers | — | Baixo | — | Em produção definir `NUVORA_DOMAIN` com DNS público (Let's Encrypt automático) |
+| R9 | Com `compose.servidor.yaml`, uma conta de administrador comprometida dá controlo total do servidor (root) | Baixa | Crítico | Desligado por omissão; só administradores vêem `/servidor`; limite de tentativas de login | Poucos administradores, HTTPS, VPN ou MFA no proxy; ver `docs/acesso-servidor.md` |
 | R8 | Teste não independente | — | — | Este documento | Pentest externo antes de expor à Internet |
 
 ## 4. Decisão
@@ -67,4 +68,4 @@ para a sua documentação interna:
 
 | Risco | Decisão (aceitar / mitigar / transferir) | Responsável | Data |
 |-------|------------------------------------------|-------------|------|
-| R1–R8 | | | |
+| R1–R9 | | | |

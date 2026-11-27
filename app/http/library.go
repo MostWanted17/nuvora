@@ -20,6 +20,7 @@ import (
 
 	fberrors "nuvora/errors"
 	"nuvora/files"
+	"nuvora/fileutils"
 	"nuvora/library"
 	"nuvora/settings"
 	"nuvora/storage"
@@ -64,12 +65,14 @@ func moveToTrash(d *data, file *files.FileInfo) error {
 	if err := d.user.Fs.MkdirAll(library.TrashDir, 0o700); err != nil {
 		return err
 	}
-	if err := d.user.Fs.Rename(file.Path, item.StoredPath()); err != nil {
+	// MoveFile falls back to copy and delete when the item is on another
+	// mount (e.g. the server's own folders under --adminOnlyDir).
+	if err := fileutils.MoveFile(d.user.Fs, file.Path, item.StoredPath(), d.settings.FileMode, d.settings.DirMode); err != nil {
 		return err
 	}
 	if err := d.store.Library.SaveTrashItem(item); err != nil {
 		// Keep the filesystem and the records consistent: put it back.
-		if rerr := d.user.Fs.Rename(item.StoredPath(), file.Path); rerr != nil {
+		if rerr := fileutils.MoveFile(d.user.Fs, item.StoredPath(), file.Path, d.settings.FileMode, d.settings.DirMode); rerr != nil {
 			log.Printf("ERROR: trash record failed and could not restore %s: %v", file.Path, rerr)
 		}
 		return err
@@ -242,7 +245,7 @@ var trashRestoreHandler = withUser(func(w http.ResponseWriter, r *http.Request, 
 	if err := d.user.Fs.MkdirAll(gopath.Dir(target), d.settings.DirMode); err != nil {
 		return errToStatus(err), err
 	}
-	if err := d.user.Fs.Rename(item.StoredPath(), target); err != nil {
+	if err := fileutils.MoveFile(d.user.Fs, item.StoredPath(), target, d.settings.FileMode, d.settings.DirMode); err != nil {
 		return errToStatus(err), err
 	}
 	if err := d.store.Library.DeleteTrashItem(item.ID); err != nil {

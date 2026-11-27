@@ -13,6 +13,11 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - **Limite de tentativas de login:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas), resposta 429 e mensagem na interface.
 - `NUVORA_DATA_DIR` para escolher a pasta de ficheiros no `compose.yaml`; os scripts de cópia de segurança respeitam-na.
 
+### Acesso ao servidor
+
+- `compose.servidor.yaml` (opcional): os administradores vêem e alteram todas as pastas do servidor em `/servidor`; os outros utilizadores não lhe têm acesso (`--adminOnlyDir`). Ver `docs/acesso-servidor.md`.
+- Apagar para o Lixo e restaurar funcionam entre discos diferentes (copia e apaga quando não é possível mover).
+
 ### Desempenho
 
 - Editor empacota só os modos de linguagem mais usados (sem CDN): imagem Docker de 101 para 53 MB.

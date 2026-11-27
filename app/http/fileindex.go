@@ -28,7 +28,36 @@ func indexRoot(d *data) string {
 // userIndex returns the index snapshot of the user's tree. Entries are not
 // filtered: callers must apply d.Check.
 func userIndex(d *data) (*fileindex.Snapshot, error) {
-	return fileIndex.For(indexRoot(d), d.user.Fs).Snapshot()
+	return fileIndex.For(indexRoot(d), d.user.Fs, indexSkip(d)...).Snapshot()
+}
+
+// indexSkip returns the part of the user's tree that is not indexed: the
+// admin-only directory (usually the whole server mounted at /servidor), which
+// would be far too large and is searched on disk instead.
+func indexSkip(d *data) []string {
+	if d.server == nil || d.server.AdminOnlyDir == "" {
+		return nil
+	}
+	dir := slashClean(d.server.AdminOnlyDir)
+	scope := slashClean(d.user.Scope)
+	switch {
+	case library.HasPathPrefix(scope, dir):
+		return []string{"/"}
+	case library.HasPathPrefix(dir, scope):
+		return []string{slashClean(strings.TrimPrefix(dir, strings.TrimRight(scope, "/")))}
+	}
+	return nil
+}
+
+// notIndexed reports whether p (a path in the user's tree) is outside the index.
+func notIndexed(d *data, p string) bool {
+	p = slashClean(p)
+	for _, s := range indexSkip(d) {
+		if library.HasPathPrefix(p, s) {
+			return true
+		}
+	}
+	return false
 }
 
 // reportFileChanges tells the index which paths a request may have changed.

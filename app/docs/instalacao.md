@@ -111,6 +111,12 @@ Onde ficam os dados:
 
 O Lixo de cada utilizador é a pasta oculta `.nuvora-trash` dentro da sua pasta.
 
+## Aceder a todas as pastas do servidor
+
+Para que os administradores vejam e alterem todo o servidor (e não só
+`./dados`), use também `compose.servidor.yaml`. Veja
+[Acesso a todas as pastas do servidor](acesso-servidor.md), incluindo os riscos.
+
 ## HTTPS com o proxy incluído
 
 ```bash

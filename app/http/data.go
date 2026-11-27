@@ -59,6 +59,10 @@ func (d *data) CheckRules(path string) bool {
 		return false
 	}
 
+	if !d.user.Perm.Admin && d.inAdminOnlyDir(path) {
+		return false
+	}
+
 	allow := true
 	for _, rule := range d.settings.Rules {
 		if rule.Matches(path, d.server.CaseInsensitiveFs) {
@@ -73,6 +77,21 @@ func (d *data) CheckRules(path string) bool {
 	}
 
 	return allow
+}
+
+// inAdminOnlyDir reports whether path (as passed to Check) is inside the
+// server's admin-only directory. The comparison is made on the path relative
+// to the server root, so it holds whatever the user's scope is.
+func (d *data) inAdminOnlyDir(path string) bool {
+	if d.server == nil || d.server.AdminOnlyDir == "" {
+		return false
+	}
+	dir := slashClean(d.server.AdminOnlyDir)
+	if dir == "/" {
+		return true
+	}
+	p := gopath.Join(slashClean(d.user.Scope), d.rulePath(path))
+	return library.HasPathPrefix(p, dir)
 }
 
 // rulePath canonicalizes path into the form the rules are written in.

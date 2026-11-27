@@ -61,6 +61,7 @@ nuvora [flags]
       --disablePreviewResize           disable resize of image previews
       --disableThumbnails              disable image thumbnails
       --disableTypeDetectionByHeader   disables type detection by reading file headers
+      --adminOnlyDir string            directory, relative to root, that only administrators can access (e.g. /servidor)
       --followExternalSymlinks         follow symlinks whose target is outside the user scope (unsafe)
   -h, --help                           help for nuvora
       --imageMemory int                memory in MB that images being resized may use at once (default 512)

@@ -128,3 +128,19 @@ func TestMaxEntries(t *testing.T) {
 		t.Fatalf("got %d entries, truncated=%v", len(s.Entries), s.Truncated)
 	}
 }
+
+func TestSkippedSubtreesAreNotIndexed(t *testing.T) {
+	root, _, _, os := setup(t)
+	m := NewManager()
+	ix := m.For(root, afero.NewBasePathFs(os, root), "/a")
+	s, _ := ix.Snapshot()
+	if got := paths(s); !equal(got, []string{"/a.txt", "/c", "/c/z.txt"}) {
+		t.Fatalf("got %v", got)
+	}
+	// Changes inside a skipped subtree are ignored.
+	m.Changed(filepath.Join(root, "a", "x.txt"))
+	s, _ = ix.Snapshot()
+	if len(s.Entries) != 3 {
+		t.Fatalf("skipped change was indexed: %v", paths(s))
+	}
+}

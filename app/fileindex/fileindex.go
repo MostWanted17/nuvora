@@ -11,6 +11,7 @@
 //     RefreshAfter. Until then the old list keeps being served.
 //
 // Access rules are not applied here: callers filter the entries per user.
+// Subtrees given as skip when the index is created are never indexed.
 package fileindex
 
 import (
@@ -64,6 +65,7 @@ func (s *Snapshot) Under(dir string) []Entry {
 type Index struct {
 	root string
 	fs   afero.Fs
+	skip []string // slash paths relative to root, never indexed
 
 	mu      sync.Mutex // guards pending and full
 	pending []string
@@ -92,14 +94,14 @@ func (ix *Index) Snapshot() (*Snapshot, error) {
 		s = ix.snap.Load()
 		switch {
 		case s == nil || full:
-			ns, err := build(ix.fs)
+			ns, err := build(ix.fs, ix.skip)
 			if err != nil {
 				ix.work.Unlock()
 				return nil, err
 			}
 			s = ns
 		case len(pending) > 0:
-			s = apply(ix.fs, s, pending)
+			s = apply(ix.fs, s, pending, ix.skip)
 			if ix.rebuilding.Load() {
 				ix.sinceBuild = append(ix.sinceBuild, pending...)
 			}
@@ -116,7 +118,7 @@ func (ix *Index) Snapshot() (*Snapshot, error) {
 
 func (ix *Index) rebuild() {
 	defer ix.rebuilding.Store(false)
-	ns, err := build(ix.fs)
+	ns, err := build(ix.fs, ix.skip)
 	if err != nil {
 		return
 	}
@@ -124,13 +126,16 @@ func (ix *Index) rebuild() {
 	defer ix.work.Unlock()
 	// Changes applied while the walk ran may be missing from it: redo them.
 	if len(ix.sinceBuild) > 0 {
-		ns = apply(ix.fs, ns, ix.sinceBuild)
+		ns = apply(ix.fs, ns, ix.sinceBuild, ix.skip)
 		ix.sinceBuild = nil
 	}
 	ix.snap.Store(ns)
 }
 
 func (ix *Index) mark(rel string) {
+	if skipped(rel, ix.skip) {
+		return
+	}
 	ix.mu.Lock()
 	defer ix.mu.Unlock()
 	if rel == "/" {
@@ -155,14 +160,19 @@ type Manager struct {
 func NewManager() *Manager { return &Manager{idx: map[string]*Index{}} }
 
 // For returns the index of root (an absolute directory), creating it if needed.
-// fs must expose root as "/".
-func (m *Manager) For(root string, fs afero.Fs) *Index {
+// fs must expose root as "/". skip lists subtrees (relative to root) that are
+// never indexed; it is only used when the index is created.
+func (m *Manager) For(root string, fs afero.Fs, skip ...string) *Index {
 	root = filepath.Clean(root)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	ix, ok := m.idx[root]
 	if !ok {
-		ix = &Index{root: root, fs: fs}
+		cleaned := make([]string, 0, len(skip))
+		for _, s := range skip {
+			cleaned = append(cleaned, clean(s))
+		}
+		ix = &Index{root: root, fs: fs, skip: cleaned}
 		m.idx[root] = ix
 	}
 	return ix
@@ -194,7 +204,16 @@ func within(root, p string) (string, bool) {
 
 func clean(p string) string { return gopath.Clean("/" + p) }
 
-func walk(fs afero.Fs, start string, out []Entry, limit int) ([]Entry, bool) {
+func skipped(p string, skip []string) bool {
+	for _, s := range skip {
+		if s == "/" || p == s || strings.HasPrefix(p, s+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func walk(fs afero.Fs, start string, out []Entry, limit int, skip []string) ([]Entry, bool) {
 	truncated := false
 	_ = afero.Walk(fs, start, func(p string, info os.FileInfo, err error) error {
 		if err != nil || info == nil {
@@ -202,6 +221,12 @@ func walk(fs afero.Fs, start string, out []Entry, limit int) ([]Entry, bool) {
 		}
 		p = clean(filepath.ToSlash(p))
 		if p == "/" {
+			return nil
+		}
+		if skipped(p, skip) {
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		if len(out) >= limit {
@@ -214,17 +239,17 @@ func walk(fs afero.Fs, start string, out []Entry, limit int) ([]Entry, bool) {
 	return out, truncated
 }
 
-func build(fs afero.Fs) (*Snapshot, error) {
+func build(fs afero.Fs, skip []string) (*Snapshot, error) {
 	if _, err := fs.Stat("/"); err != nil {
 		return nil, err
 	}
-	entries, truncated := walk(fs, "/", nil, MaxEntries)
+	entries, truncated := walk(fs, "/", nil, MaxEntries, skip)
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Path < entries[j].Path })
 	return &Snapshot{Entries: entries, Built: time.Now(), Truncated: truncated}, nil
 }
 
 // apply walks the changed paths again and merges them into a copy of s.
-func apply(fs afero.Fs, s *Snapshot, changed []string) *Snapshot {
+func apply(fs afero.Fs, s *Snapshot, changed []string, skip []string) *Snapshot {
 	// Normalise and drop paths nested in another changed path.
 	paths := make([]string, 0, len(changed))
 	for _, p := range changed {
@@ -252,7 +277,7 @@ func apply(fs afero.Fs, s *Snapshot, changed []string) *Snapshot {
 
 	var added []Entry
 	for _, p := range roots {
-		added, _ = walk(fs, p, added, MaxEntries)
+		added, _ = walk(fs, p, added, MaxEntries, skip)
 	}
 	sort.Slice(added, func(i, j int) bool { return added[i].Path < added[j].Path })
 
