@@ -2,16 +2,15 @@
   <div id="login" class="nv-setup">
     <form @submit.prevent="submit" novalidate>
       <img :src="logoURL" :alt="name" />
-      <h1>Bem-vindo à {{ name }}</h1>
+      <h1>{{ t("nuvora.setup.welcome", { name }) }}</h1>
       <p class="login-subtitle">
-        Crie a conta de administrador para começar. Só é possível fazê-lo uma
-        vez.
+        {{ t("nuvora.setup.intro") }}
       </p>
 
       <div v-if="error !== ''" class="wrong" role="alert">{{ error }}</div>
 
       <label class="nv-setup__label" for="setup-code">
-        Código de configuração
+        {{ t("nuvora.setup.code") }}
       </label>
       <input
         id="setup-code"
@@ -25,12 +24,12 @@
         placeholder="XXXX-XXXX-XXXX"
       />
       <p class="nv-setup__hint">
-        Está nos registos do servidor, por exemplo:
+        {{ t("nuvora.setup.codeHint") }}
         <code>docker compose logs nuvora</code>
       </p>
 
       <label class="nv-setup__label" for="setup-user">
-        Nome de utilizador
+        {{ t("nuvora.setup.username") }}
       </label>
       <input
         id="setup-user"
@@ -41,7 +40,9 @@
         v-model="username"
       />
 
-      <label class="nv-setup__label" for="setup-pass">Palavra-passe</label>
+      <label class="nv-setup__label" for="setup-pass">{{
+        t("nuvora.setup.password")
+      }}</label>
       <input
         id="setup-pass"
         class="input input--block"
@@ -50,7 +51,7 @@
         v-model="password"
       />
       <label class="nv-setup__label" for="setup-pass2">
-        Confirmar palavra-passe
+        {{ t("nuvora.setup.confirm") }}
       </label>
       <input
         id="setup-pass2"
@@ -64,7 +65,7 @@
         class="button button--block"
         type="submit"
         :disabled="busy"
-        :value="busy ? 'A criar…' : 'Criar administrador'"
+        :value="busy ? t('nuvora.setup.busy') : t('nuvora.setup.submit')"
       />
     </form>
   </div>
@@ -73,12 +74,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { StatusError } from "@/api/utils";
 import * as setup from "@/api/setup";
 import { parseToken } from "@/utils/auth";
 import { logoURL, name } from "@/utils/constants";
 
 const router = useRouter();
+const { t } = useI18n();
 
 const code = ref("");
 const username = ref("admin");
@@ -97,15 +100,15 @@ onMounted(async () => {
 async function submit() {
   error.value = "";
   if (code.value.trim() === "") {
-    error.value = "Introduza o código de configuração.";
+    error.value = t("nuvora.setup.errCode");
     return;
   }
   if (username.value.trim() === "") {
-    error.value = "Introduza um nome de utilizador.";
+    error.value = t("nuvora.setup.errUser");
     return;
   }
   if (password.value !== passwordConfirm.value) {
-    error.value = "As palavras-passe não coincidem.";
+    error.value = t("nuvora.setup.errMatch");
     return;
   }
 
@@ -121,21 +124,20 @@ async function submit() {
   } catch (e) {
     if (e instanceof StatusError) {
       if (e.status === 403) {
-        error.value = "Código de configuração inválido.";
+        error.value = t("nuvora.setup.errInvalidCode");
       } else if (e.status === 400) {
         const match = e.message.match(/minimum length is (\d+)/);
         error.value = match
-          ? `A palavra-passe tem de ter pelo menos ${match[1]} caracteres.`
-          : "Dados inválidos. Verifique o nome e a palavra-passe.";
+          ? t("nuvora.setup.errLength", { n: match[1] })
+          : t("nuvora.setup.errData");
       } else if (e.status === 404 || e.status === 409) {
         router.replace({ path: "/login" });
         return;
       } else {
-        error.value =
-          "Não foi possível criar o administrador. Tente novamente.";
+        error.value = t("nuvora.setup.errFailed");
       }
     } else {
-      error.value = "Sem ligação ao servidor. Tente novamente.";
+      error.value = t("nuvora.setup.errNetwork");
     }
   } finally {
     busy.value = false;

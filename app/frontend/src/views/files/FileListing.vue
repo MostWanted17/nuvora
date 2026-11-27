@@ -155,17 +155,13 @@
           <p class="nv-page-head__path">{{ currentPath }}</p>
         </div>
         <div class="nv-page-head__stats">
-          <strong
-            >{{ totalItems }} {{ totalItems === 1 ? "item" : "itens" }}</strong
-          >
+          <strong>{{
+            t("nuvora.count.items", { n: totalItems }, totalItems)
+          }}</strong>
           <span>
-            {{ fileStore.req?.numDirs ?? 0 }}
-            {{ (fileStore.req?.numDirs ?? 0) === 1 ? "pasta" : "pastas" }} ·
-            {{ fileStore.req?.numFiles ?? 0 }}
-            {{
-              (fileStore.req?.numFiles ?? 0) === 1 ? "ficheiro" : "ficheiros"
-            }}
-            · {{ folderSize }} nesta pasta
+            {{ t("nuvora.count.folders", { n: numDirs }, numDirs) }} ·
+            {{ t("nuvora.count.files", { n: numFiles }, numFiles) }} ·
+            {{ t("nuvora.listing.inFolder", { size: folderSize }) }}
           </span>
         </div>
       </section>
@@ -220,7 +216,9 @@
                 <span>{{ t("files.name") }}</span>
                 <i class="material-icons">{{ nameIcon }}</i>
               </p>
-              <p class="owner"><span>Proprietário</span></p>
+              <p class="owner">
+                <span>{{ t("nuvora.listing.owner") }}</span>
+              </p>
 
               <p
                 :class="{ active: modifiedSorted }"
@@ -453,8 +451,11 @@ const selectedStarred = computed(
   () => !!selectedItem.value && starredPaths.value.has(selectedItem.value.path)
 );
 
+const numDirs = computed(() => fileStore.req?.numDirs ?? 0);
+const numFiles = computed(() => fileStore.req?.numFiles ?? 0);
+
 const starLabel = computed(() =>
-  selectedStarred.value ? "Remover de Com estrela" : "Adicionar a Com estrela"
+  selectedStarred.value ? t("nuvora.star.remove") : t("nuvora.star.add")
 );
 
 const starSelected = async () => {
@@ -465,11 +466,11 @@ const starSelected = async () => {
     if (selectedStarred.value) {
       await library.unstar(item.path);
       next.delete(item.path);
-      $showSuccess(`“${item.name}” removido de Com estrela`);
+      $showSuccess(t("nuvora.star.removed", { name: item.name }));
     } else {
       await library.star(item.path);
       next.add(item.path);
-      $showSuccess(`“${item.name}” adicionado a Com estrela`);
+      $showSuccess(t("nuvora.star.added", { name: item.name }));
     }
     starredPaths.value = next;
   } catch (e: any) {

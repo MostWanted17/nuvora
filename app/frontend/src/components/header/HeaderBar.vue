@@ -4,7 +4,7 @@
       v-if="showLogo"
       to="/files/"
       class="nuvora-header__brand"
-      :aria-label="`${brand} - Início`"
+      :aria-label="t('nuvora.nav.home', { brand })"
     >
       <nuvora-logo />
     </router-link>

@@ -4,11 +4,14 @@
     @click="closeHovers"
     class="overlay nuvora-sidebar-overlay"
   ></div>
-  <nav :class="['nuvora-sidebar', { active }]" aria-label="Navegação principal">
+  <nav
+    :class="['nuvora-sidebar', { active }]"
+    :aria-label="$t('nuvora.nav.main')"
+  >
     <router-link
       to="/files/"
       class="nuvora-sidebar__brand"
-      :aria-label="`${brand} - Os meus ficheiros`"
+      :aria-label="$t('nuvora.nav.myFiles', { brand })"
     >
       <nuvora-logo tagline="Cloud Workspace" />
     </router-link>
@@ -17,7 +20,7 @@
       <div v-if="user.perm.create && isListing" class="nuvora-sidebar__cta">
         <button class="nv-btn nv-btn--primary nv-btn--block" @click="upload">
           <Upload :size="18" aria-hidden="true" />
-          <span>Carregar ficheiros</span>
+          <span>{{ $t("nuvora.sidebar.upload") }}</span>
         </button>
         <div class="nuvora-sidebar__cta-row">
           <button
@@ -54,7 +57,7 @@
           @click="go('/recentes')"
         >
           <Clock :size="19" aria-hidden="true" />
-          <span>Recentes</span>
+          <span>{{ $t("nuvora.sidebar.recent") }}</span>
         </button>
         <button
           class="action nuvora-nav-item"
@@ -62,7 +65,7 @@
           @click="go('/estrela')"
         >
           <Star :size="19" aria-hidden="true" />
-          <span>Com estrela</span>
+          <span>{{ $t("nuvora.sidebar.starred") }}</span>
         </button>
         <button
           v-if="user.perm.share"
@@ -71,7 +74,7 @@
           @click="go('/settings/shares')"
         >
           <Share2 :size="19" aria-hidden="true" />
-          <span>Partilhados</span>
+          <span>{{ $t("nuvora.sidebar.shared") }}</span>
         </button>
         <button
           v-if="user.perm.delete"
@@ -80,7 +83,7 @@
           @click="go('/lixo')"
         >
           <Trash2 :size="19" aria-hidden="true" />
-          <span>Lixo</span>
+          <span>{{ $t("nuvora.sidebar.trash") }}</span>
         </button>
       </div>
 
@@ -88,11 +91,16 @@
 
       <div class="nuvora-storage" v-if="isFiles && !disableUsedPercentage">
         <div class="nuvora-storage__heading">
-          <span><HardDrive :size="15" aria-hidden="true" /> Armazenamento</span>
+          <span
+            ><HardDrive :size="15" aria-hidden="true" />
+            {{ $t("nuvora.sidebar.storage") }}</span
+          >
           <strong>{{ usage.usedPercentage }}%</strong>
         </div>
         <progress-bar :val="usage.usedPercentage" size="small"></progress-bar>
-        <small>{{ usage.used }} de {{ usage.total }} utilizados</small>
+        <small>{{
+          $t("nuvora.sidebar.usage", { used: usage.used, total: usage.total })
+        }}</small>
       </div>
 
       <div class="nuvora-sidebar__nav nuvora-sidebar__nav--bottom">
@@ -128,7 +136,7 @@
           <span class="nuvora-user__details">
             <strong>{{ user.username }}</strong>
             <small>{{
-              user.perm.admin ? "Administrador" : "Utilizador"
+              user.perm.admin ? $t("nuvora.role.admin") : $t("nuvora.role.user")
             }}</small>
           </span>
         </button>

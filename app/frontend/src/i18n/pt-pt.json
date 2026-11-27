@@ -305,5 +305,123 @@
     "minutes": "Minutos",
     "seconds": "Segundos",
     "unit": "Unidade de Tempo"
+  },
+  "nuvora": {
+    "nav": {
+      "main": "Navegação principal",
+      "home": "{brand} - Início",
+      "myFiles": "{brand} - Os meus ficheiros"
+    },
+    "sidebar": {
+      "upload": "Carregar ficheiros",
+      "recent": "Recentes",
+      "starred": "Com estrela",
+      "shared": "Partilhados",
+      "trash": "Lixo",
+      "storage": "Armazenamento",
+      "usage": "{used} de {total} utilizados"
+    },
+    "role": {
+      "admin": "Administrador",
+      "user": "Utilizador"
+    },
+    "quick": {
+      "title": "Acesso rápido",
+      "subtitle": "Pastas recentes",
+      "files": "{n} fich."
+    },
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "count": {
+      "items": "{n} item | {n} itens",
+      "folders": "{n} pasta | {n} pastas",
+      "files": "{n} ficheiro | {n} ficheiros"
+    },
+    "listing": {
+      "inFolder": "{size} nesta pasta",
+      "owner": "Proprietário",
+      "invalidLink": "Ligação inválida",
+      "me": "Eu"
+    },
+    "star": {
+      "add": "Adicionar a Com estrela",
+      "remove": "Remover de Com estrela",
+      "added": "“{name}” adicionado a Com estrela",
+      "removed": "“{name}” removido de Com estrela"
+    },
+    "date": {
+      "today": "Hoje, {time}",
+      "yesterday": "Ontem, {time}"
+    },
+    "kind": {
+      "image": "Imagem",
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "code": "Código",
+      "text": "Texto",
+      "folder": "Pasta",
+      "file": "Ficheiro"
+    },
+    "library": {
+      "recent": {
+        "eyebrow": "Actividade",
+        "hint": "Ficheiros modificados mais recentemente",
+        "emptyTitle": "Ainda não há ficheiros recentes",
+        "emptyText": "Os ficheiros que criar ou alterar aparecem aqui."
+      },
+      "starred": {
+        "eyebrow": "Favoritos",
+        "hint": "Atalhos para os ficheiros e pastas que marcou",
+        "emptyTitle": "Nenhum item com estrela",
+        "emptyText": "Seleccione um ficheiro ou pasta e use “Adicionar a Com estrela”."
+      },
+      "trash": {
+        "eyebrow": "Recuperação",
+        "hint": "Os itens são eliminados definitivamente após 30 dias",
+        "emptyTitle": "O Lixo está vazio",
+        "emptyText": "Os itens que eliminar ficam aqui durante 30 dias."
+      },
+      "emptyTrash": "Esvaziar o Lixo",
+      "loading": "A carregar…",
+      "name": "Nome",
+      "location": "Localização",
+      "deleted": "Eliminado",
+      "modified": "Modificado",
+      "size": "Tamanho",
+      "actions": "Acções",
+      "restore": "Restaurar",
+      "purge": "Eliminar definitivamente",
+      "openFolder": "Abrir a pasta",
+      "restored": "Restaurado em {path}",
+      "confirmPurge": "Eliminar “{name}” definitivamente? Não é possível anular.",
+      "confirmEmpty": "Eliminar definitivamente {n} item do Lixo? Não é possível anular. | Eliminar definitivamente {n} itens do Lixo? Não é possível anular."
+    },
+    "login": {
+      "createSubtitle": "Crie a sua conta para começar",
+      "subtitle": "Inicie sessão para aceder aos seus ficheiros"
+    },
+    "setup": {
+      "title": "Configuração inicial",
+      "welcome": "Bem-vindo à {name}",
+      "intro": "Crie a conta de administrador para começar. Só é possível fazê-lo uma vez.",
+      "code": "Código de configuração",
+      "codeHint": "Está nos registos do servidor, por exemplo:",
+      "username": "Nome de utilizador",
+      "password": "Palavra-passe",
+      "confirm": "Confirmar palavra-passe",
+      "submit": "Criar administrador",
+      "busy": "A criar…",
+      "errCode": "Introduza o código de configuração.",
+      "errUser": "Introduza um nome de utilizador.",
+      "errMatch": "As palavras-passe não coincidem.",
+      "errInvalidCode": "Código de configuração inválido.",
+      "errLength": "A palavra-passe tem de ter pelo menos {n} caracteres.",
+      "errData": "Dados inválidos. Verifique o nome e a palavra-passe.",
+      "errFailed": "Não foi possível criar o administrador. Tente novamente.",
+      "errNetwork": "Sem ligação ao servidor. Tente novamente."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import type { RouteLocation } from "vue-router";
 import { createRouter, createWebHistory } from "vue-router";
+import { watch } from "vue";
 import Login from "@/views/Login.vue";
 import Setup from "@/views/Setup.vue";
 import Layout from "@/views/Layout.vue";
@@ -21,10 +22,10 @@ import { login, validateLogin } from "@/utils/auth";
 
 const titles = {
   Login: "sidebar.login",
-  Setup: "Configuração inicial",
-  Recent: "Recentes",
-  Starred: "Com estrela",
-  Trash: "Lixo",
+  Setup: "nuvora.setup.title",
+  Recent: "nuvora.sidebar.recent",
+  Starred: "nuvora.sidebar.starred",
+  Trash: "nuvora.sidebar.trash",
   Share: "buttons.share",
   Files: "files.files",
   Settings: "sidebar.settings",
@@ -225,9 +226,26 @@ const router = createRouter({
   routes,
 });
 
-router.beforeResolve(async (to, from) => {
-  const title = i18n.global.t(titles[to.name as keyof typeof titles]);
+const setTitle = (route: string) => {
+  const title = i18n.global.t(titles[route as keyof typeof titles]);
   document.title = title + " - " + name;
+};
+
+// The user's language loads after the first route resolves: translate the
+// title again when it arrives. Files and Share set their own titles.
+watch(
+  // @ts-expect-error incorrect type when legacy
+  () => i18n.global.locale.value,
+  () => {
+    const route = router.currentRoute.value.name as string;
+    if (route in titles && route !== "Files" && route !== "Share") {
+      setTitle(route);
+    }
+  }
+);
+
+router.beforeResolve(async (to, from) => {
+  setTitle(to.name as string);
 
   const authStore = useAuthStore();
 

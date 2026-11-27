@@ -5,8 +5,8 @@
     aria-labelledby="nv-quick-heading"
   >
     <div class="nv-quick__head">
-      <h2 id="nv-quick-heading">Acesso rápido</h2>
-      <span>Pastas recentes</span>
+      <h2 id="nv-quick-heading">{{ $t("nuvora.quick.title") }}</h2>
+      <span>{{ $t("nuvora.quick.subtitle") }}</span>
     </div>
     <div class="nv-quick__grid">
       <router-link
@@ -21,7 +21,10 @@
         </span>
         <span class="nv-quick__text">
           <strong>{{ f.name }}</strong>
-          <small>{{ f.files }} fich. · {{ formatSize(f.size) }}</small>
+          <small
+            >{{ $t("nuvora.quick.files", { n: f.files }, f.files) }} ·
+            {{ formatSize(f.size) }}</small
+          >
         </span>
         <ChevronRight :size="18" aria-hidden="true" class="nv-quick__chevron" />
       </router-link>

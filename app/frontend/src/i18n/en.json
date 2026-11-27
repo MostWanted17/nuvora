@@ -305,5 +305,123 @@
     "minutes": "Minutes",
     "seconds": "Seconds",
     "unit": "Time Unit"
+  },
+  "nuvora": {
+    "nav": {
+      "main": "Main navigation",
+      "home": "{brand} - Home",
+      "myFiles": "{brand} - My files"
+    },
+    "sidebar": {
+      "upload": "Upload files",
+      "recent": "Recent",
+      "starred": "Starred",
+      "shared": "Shared",
+      "trash": "Trash",
+      "storage": "Storage",
+      "usage": "{used} of {total} used"
+    },
+    "role": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "quick": {
+      "title": "Quick access",
+      "subtitle": "Recent folders",
+      "files": "{n} file | {n} files"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "count": {
+      "items": "{n} item | {n} items",
+      "folders": "{n} folder | {n} folders",
+      "files": "{n} file | {n} files"
+    },
+    "listing": {
+      "inFolder": "{size} in this folder",
+      "owner": "Owner",
+      "invalidLink": "Invalid link",
+      "me": "Me"
+    },
+    "star": {
+      "add": "Add to Starred",
+      "remove": "Remove from Starred",
+      "added": "“{name}” added to Starred",
+      "removed": "“{name}” removed from Starred"
+    },
+    "date": {
+      "today": "Today, {time}",
+      "yesterday": "Yesterday, {time}"
+    },
+    "kind": {
+      "image": "Image",
+      "video": "Video",
+      "audio": "Audio",
+      "code": "Code",
+      "text": "Text",
+      "folder": "Folder",
+      "file": "File"
+    },
+    "library": {
+      "recent": {
+        "eyebrow": "Activity",
+        "hint": "Most recently modified files",
+        "emptyTitle": "No recent files yet",
+        "emptyText": "Files you create or change appear here."
+      },
+      "starred": {
+        "eyebrow": "Favourites",
+        "hint": "Shortcuts to the files and folders you marked",
+        "emptyTitle": "No starred items",
+        "emptyText": "Select a file or folder and use “Add to Starred”."
+      },
+      "trash": {
+        "eyebrow": "Recovery",
+        "hint": "Items are permanently deleted after 30 days",
+        "emptyTitle": "The Trash is empty",
+        "emptyText": "Items you delete stay here for 30 days."
+      },
+      "emptyTrash": "Empty Trash",
+      "loading": "Loading…",
+      "name": "Name",
+      "location": "Location",
+      "deleted": "Deleted",
+      "modified": "Modified",
+      "size": "Size",
+      "actions": "Actions",
+      "restore": "Restore",
+      "purge": "Delete permanently",
+      "openFolder": "Open folder",
+      "restored": "Restored to {path}",
+      "confirmPurge": "Permanently delete “{name}”? This cannot be undone.",
+      "confirmEmpty": "Permanently delete {n} item from the Trash? This cannot be undone. | Permanently delete {n} items from the Trash? This cannot be undone."
+    },
+    "login": {
+      "createSubtitle": "Create your account to get started",
+      "subtitle": "Sign in to access your files"
+    },
+    "setup": {
+      "title": "Initial setup",
+      "welcome": "Welcome to {name}",
+      "intro": "Create the administrator account to get started. This can only be done once.",
+      "code": "Setup code",
+      "codeHint": "It is in the server logs, for example:",
+      "username": "Username",
+      "password": "Password",
+      "confirm": "Confirm password",
+      "submit": "Create administrator",
+      "busy": "Creating…",
+      "errCode": "Enter the setup code.",
+      "errUser": "Enter a username.",
+      "errMatch": "The passwords do not match.",
+      "errInvalidCode": "Invalid setup code.",
+      "errLength": "The password must have at least {n} characters.",
+      "errData": "Invalid data. Check the username and password.",
+      "errFailed": "Could not create the administrator. Try again.",
+      "errNetwork": "No connection to the server. Try again."
+    }
   }
 }

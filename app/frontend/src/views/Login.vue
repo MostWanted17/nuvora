@@ -6,8 +6,8 @@
       <p class="login-subtitle">
         {{
           createMode
-            ? "Crie a sua conta para começar"
-            : "Inicie sessão para aceder aos seus ficheiros"
+            ? t("nuvora.login.createSubtitle")
+            : t("nuvora.login.subtitle")
         }}
       </p>
       <p v-if="reason != null" class="logout-message">

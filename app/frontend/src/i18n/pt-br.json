@@ -302,5 +302,123 @@
     "minutes": "Minutos",
     "seconds": "Segundos",
     "unit": "Unidades de Tempo"
+  },
+  "nuvora": {
+    "nav": {
+      "main": "Navegação principal",
+      "home": "{brand} - Início",
+      "myFiles": "{brand} - Meus arquivos"
+    },
+    "sidebar": {
+      "upload": "Enviar arquivos",
+      "recent": "Recentes",
+      "starred": "Com estrela",
+      "shared": "Compartilhados",
+      "trash": "Lixeira",
+      "storage": "Armazenamento",
+      "usage": "{used} de {total} usados"
+    },
+    "role": {
+      "admin": "Administrador",
+      "user": "Usuário"
+    },
+    "quick": {
+      "title": "Acesso rápido",
+      "subtitle": "Pastas recentes",
+      "files": "{n} arq."
+    },
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite"
+    },
+    "count": {
+      "items": "{n} item | {n} itens",
+      "folders": "{n} pasta | {n} pastas",
+      "files": "{n} arquivo | {n} arquivos"
+    },
+    "listing": {
+      "inFolder": "{size} nesta pasta",
+      "owner": "Proprietário",
+      "invalidLink": "Link inválido",
+      "me": "Eu"
+    },
+    "star": {
+      "add": "Adicionar a Com estrela",
+      "remove": "Remover de Com estrela",
+      "added": "“{name}” adicionado a Com estrela",
+      "removed": "“{name}” removido de Com estrela"
+    },
+    "date": {
+      "today": "Hoje, {time}",
+      "yesterday": "Ontem, {time}"
+    },
+    "kind": {
+      "image": "Imagem",
+      "video": "Vídeo",
+      "audio": "Áudio",
+      "code": "Código",
+      "text": "Texto",
+      "folder": "Pasta",
+      "file": "Arquivo"
+    },
+    "library": {
+      "recent": {
+        "eyebrow": "Atividade",
+        "hint": "Arquivos modificados mais recentemente",
+        "emptyTitle": "Ainda não há arquivos recentes",
+        "emptyText": "Os arquivos que você criar ou alterar aparecem aqui."
+      },
+      "starred": {
+        "eyebrow": "Favoritos",
+        "hint": "Atalhos para os arquivos e pastas que você marcou",
+        "emptyTitle": "Nenhum item com estrela",
+        "emptyText": "Selecione um arquivo ou pasta e use “Adicionar a Com estrela”."
+      },
+      "trash": {
+        "eyebrow": "Recuperação",
+        "hint": "Os itens são excluídos definitivamente após 30 dias",
+        "emptyTitle": "A Lixeira está vazia",
+        "emptyText": "Os itens que você excluir ficam aqui por 30 dias."
+      },
+      "emptyTrash": "Esvaziar a Lixeira",
+      "loading": "Carregando…",
+      "name": "Nome",
+      "location": "Local",
+      "deleted": "Excluído",
+      "modified": "Modificado",
+      "size": "Tamanho",
+      "actions": "Ações",
+      "restore": "Restaurar",
+      "purge": "Excluir definitivamente",
+      "openFolder": "Abrir a pasta",
+      "restored": "Restaurado em {path}",
+      "confirmPurge": "Excluir “{name}” definitivamente? Não é possível desfazer.",
+      "confirmEmpty": "Excluir definitivamente {n} item da Lixeira? Não é possível desfazer. | Excluir definitivamente {n} itens da Lixeira? Não é possível desfazer."
+    },
+    "login": {
+      "createSubtitle": "Crie sua conta para começar",
+      "subtitle": "Entre para acessar seus arquivos"
+    },
+    "setup": {
+      "title": "Configuração inicial",
+      "welcome": "Bem-vindo à {name}",
+      "intro": "Crie a conta de administrador para começar. Só é possível fazer isso uma vez.",
+      "code": "Código de configuração",
+      "codeHint": "Está nos logs do servidor, por exemplo:",
+      "username": "Nome de usuário",
+      "password": "Senha",
+      "confirm": "Confirmar senha",
+      "submit": "Criar administrador",
+      "busy": "Criando…",
+      "errCode": "Digite o código de configuração.",
+      "errUser": "Digite um nome de usuário.",
+      "errMatch": "As senhas não coincidem.",
+      "errInvalidCode": "Código de configuração inválido.",
+      "errLength": "A senha deve ter pelo menos {n} caracteres.",
+      "errData": "Dados inválidos. Verifique o nome e a senha.",
+      "errFailed": "Não foi possível criar o administrador. Tente novamente.",
+      "errNetwork": "Sem conexão com o servidor. Tente novamente."
+    }
   }
 }

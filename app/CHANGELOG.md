@@ -25,6 +25,11 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Recentes, Acesso rápido e pesquisa usam um índice de ficheiros em memória, actualizado a cada alteração feita na NUVORA e reconstruído em segundo plano a cada 5 minutos de uso (≈13× mais pedidos por segundo com 25 000 ficheiros).
 - Relatório em `docs/desempenho.md`.
 
+### Línguas
+
+- Os textos próprios da NUVORA (barra lateral, Acesso rápido, Recentes, Com estrela, Lixo, configuração inicial, login) passam a vir das traduções: pt-PT, inglês e pt-BR; as outras línguas usam o inglês nesses textos.
+- Datas, tamanhos e tipos de ficheiro seguem a língua do utilizador (pt-PT mantém "24 nov 2026" e a vírgula decimal).
+
 ### Documentação e repositório
 
 - Documentação reescrita em português: guia do utilizador, instalação, administração, autenticação, personalização, execução de comandos, resolução de problemas.

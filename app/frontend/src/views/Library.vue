@@ -11,19 +11,21 @@
         <p class="nv-page-head__path">{{ meta.hint }}</p>
       </div>
       <div class="nv-page-head__stats">
-        <strong>{{ count }} {{ count === 1 ? "item" : "itens" }}</strong>
+        <strong>{{ t("nuvora.count.items", { n: count }, count) }}</strong>
         <button
           v-if="mode === 'trash' && count > 0 && canDelete"
           class="nv-btn nv-btn--outline nv-btn--danger"
           @click="emptyAll"
         >
           <Trash2 :size="16" aria-hidden="true" />
-          <span>Esvaziar o Lixo</span>
+          <span>{{ t("nuvora.library.emptyTrash") }}</span>
         </button>
       </div>
     </section>
 
-    <div v-if="loading" class="nv-lib-state">A carregar…</div>
+    <div v-if="loading" class="nv-lib-state">
+      {{ t("nuvora.library.loading") }}
+    </div>
 
     <div v-else-if="count === 0" class="nv-lib-state">
       <component :is="meta.emptyIcon" :size="36" aria-hidden="true" />
@@ -33,13 +35,19 @@
 
     <div v-else class="nv-lib-table" role="table" :aria-label="meta.title">
       <div class="nv-lib-row nv-lib-row--head" role="row">
-        <span role="columnheader">Nome</span>
-        <span role="columnheader">Localização</span>
+        <span role="columnheader">{{ t("nuvora.library.name") }}</span>
+        <span role="columnheader">{{ t("nuvora.library.location") }}</span>
         <span role="columnheader">
-          {{ mode === "trash" ? "Eliminado" : "Modificado" }}
+          {{
+            mode === "trash"
+              ? t("nuvora.library.deleted")
+              : t("nuvora.library.modified")
+          }}
         </span>
-        <span role="columnheader">Tamanho</span>
-        <span role="columnheader" class="nv-lib-actions">Ações</span>
+        <span role="columnheader">{{ t("nuvora.library.size") }}</span>
+        <span role="columnheader" class="nv-lib-actions">{{
+          t("nuvora.library.actions")
+        }}</span>
       </div>
 
       <template v-if="mode === 'trash'">
@@ -71,8 +79,8 @@
             <button
               v-if="canCreate"
               class="nv-icon-btn"
-              title="Restaurar"
-              aria-label="Restaurar"
+              :title="t('nuvora.library.restore')"
+              :aria-label="t('nuvora.library.restore')"
               @click="restoreItem(item)"
             >
               <RotateCcw :size="17" />
@@ -80,8 +88,8 @@
             <button
               v-if="canDelete"
               class="nv-icon-btn nv-icon-btn--danger"
-              title="Eliminar definitivamente"
-              aria-label="Eliminar definitivamente"
+              :title="t('nuvora.library.purge')"
+              :aria-label="t('nuvora.library.purge')"
               @click="purgeItem(item)"
             >
               <Trash2 :size="17" />
@@ -121,14 +129,10 @@
               class="nv-icon-btn"
               :class="{ 'is-on': item.starred }"
               :title="
-                item.starred
-                  ? 'Remover de Com estrela'
-                  : 'Adicionar a Com estrela'
+                item.starred ? t('nuvora.star.remove') : t('nuvora.star.add')
               "
               :aria-label="
-                item.starred
-                  ? 'Remover de Com estrela'
-                  : 'Adicionar a Com estrela'
+                item.starred ? t('nuvora.star.remove') : t('nuvora.star.add')
               "
               @click="toggleStar(item)"
             >
@@ -136,8 +140,8 @@
             </button>
             <button
               class="nv-icon-btn"
-              title="Abrir a pasta"
-              aria-label="Abrir a pasta"
+              :title="t('nuvora.library.openFolder')"
+              :aria-label="t('nuvora.library.openFolder')"
               @click="open(parentOf(item.path))"
             >
               <FolderOpen :size="17" />
@@ -152,6 +156,7 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import {
   Archive,
   Clock,
@@ -182,6 +187,7 @@ const props = defineProps<{ mode: Mode }>();
 const $showError = inject<IToastError>("$showError")!;
 const $showSuccess = inject<IToastSuccess>("$showSuccess")!;
 const router = useRouter();
+const { t } = useI18n();
 const route = useRoute();
 const authStore = useAuthStore();
 
@@ -197,34 +203,22 @@ const count = computed(() =>
 );
 
 const META = {
-  recent: {
-    eyebrow: "Atividade",
-    title: "Recentes",
-    hint: "Ficheiros modificados mais recentemente",
-    emptyIcon: Clock,
-    emptyTitle: "Ainda não há ficheiros recentes",
-    emptyText: "Os ficheiros que criar ou alterar aparecem aqui.",
-  },
-  starred: {
-    eyebrow: "Favoritos",
-    title: "Com estrela",
-    hint: "Atalhos para os ficheiros e pastas que marcou",
-    emptyIcon: Star,
-    emptyTitle: "Nenhum item com estrela",
-    emptyText:
-      "Seleccione um ficheiro ou pasta e use “Adicionar a Com estrela”.",
-  },
-  trash: {
-    eyebrow: "Recuperação",
-    title: "Lixo",
-    hint: "Os itens são eliminados definitivamente após 30 dias",
-    emptyIcon: Trash2,
-    emptyTitle: "O Lixo está vazio",
-    emptyText: "Os itens que eliminar ficam aqui durante 30 dias.",
-  },
+  recent: { title: "nuvora.sidebar.recent", emptyIcon: Clock },
+  starred: { title: "nuvora.sidebar.starred", emptyIcon: Star },
+  trash: { title: "nuvora.sidebar.trash", emptyIcon: Trash2 },
 } as const;
 
-const meta = computed(() => META[props.mode]);
+const meta = computed(() => {
+  const base = `nuvora.library.${props.mode}`;
+  return {
+    eyebrow: t(`${base}.eyebrow`),
+    title: t(META[props.mode].title),
+    hint: t(`${base}.hint`),
+    emptyIcon: META[props.mode].emptyIcon,
+    emptyTitle: t(`${base}.emptyTitle`),
+    emptyText: t(`${base}.emptyText`),
+  };
+});
 
 const ICONS = {
   folder: Folder,
@@ -290,18 +284,14 @@ async function restoreItem(item: TrashItem) {
   try {
     const res = await library.restore(item.id);
     trashItems.value = trashItems.value.filter((t) => t.id !== item.id);
-    $showSuccess(`Restaurado em ${res.path}`);
+    $showSuccess(t("nuvora.library.restored", { path: res.path }));
   } catch (e: any) {
     $showError(e);
   }
 }
 
 async function purgeItem(item: TrashItem) {
-  if (
-    !window.confirm(
-      `Eliminar “${item.name}” definitivamente? Não é possível anular.`
-    )
-  ) {
+  if (!window.confirm(t("nuvora.library.confirmPurge", { name: item.name }))) {
     return;
   }
   try {
@@ -315,7 +305,7 @@ async function purgeItem(item: TrashItem) {
 async function emptyAll() {
   if (
     !window.confirm(
-      `Eliminar definitivamente ${count.value} item(ns) do Lixo? Não é possível anular.`
+      t("nuvora.library.confirmEmpty", { n: count.value }, count.value)
     )
   ) {
     return;

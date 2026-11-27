@@ -71,6 +71,7 @@ import { files as api } from "@/api";
 import * as upload from "@/utils/upload";
 import { computed, inject, ref } from "vue";
 import { useRouter } from "vue-router";
+import i18n from "@/i18n";
 
 const touches = ref<number>(0);
 
@@ -165,7 +166,7 @@ const kindIcon = computed(() => ICONS[kind.value.tone]);
 
 const humanSize = () => {
   return props.type == "invalid_link"
-    ? "Ligação inválida"
+    ? i18n.global.t("nuvora.listing.invalidLink")
     : formatSize(props.size);
 };
 

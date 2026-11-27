@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { ref } from "vue";
 
 export interface OwnerScope {
@@ -39,7 +40,7 @@ export function ownerOf(
       }
     }
   }
-  if (!best || best.id === me.id) return "Eu";
+  if (!best || best.id === me.id) return i18n.global.t("nuvora.listing.me");
   return best.username;
 }
 

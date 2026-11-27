@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import i18n from "@/i18n";
 import { fileKind, formatDate, formatSize, greeting } from "../format";
 
 describe("formatSize", () => {
@@ -41,5 +42,25 @@ describe("greeting", () => {
     expect(greeting(new Date(2026, 0, 1, 9))).toBe("Bom dia");
     expect(greeting(new Date(2026, 0, 1, 15))).toBe("Boa tarde");
     expect(greeting(new Date(2026, 0, 1, 23))).toBe("Boa noite");
+  });
+});
+
+describe("outras línguas", () => {
+  const setLocale = (l: string) =>
+    // @ts-expect-error incorrect type when legacy
+    (i18n.global.locale.value = l);
+  afterEach(() => setLocale("pt-pt"));
+
+  it("usa as traduções e o formato do inglês", () => {
+    setLocale("en");
+    const now = new Date(2026, 10, 25, 18, 0);
+    expect(formatSize(1536)).toBe("1.5 KB");
+    expect(formatDate(new Date(2026, 10, 25, 14, 32), now)).toBe(
+      "Today, 14:32"
+    );
+    expect(formatDate(new Date(2026, 10, 22, 8, 0), now)).toBe("Nov 22, 2026");
+    expect(fileKind("Docs", true).label).toBe("Folder");
+    expect(fileKind("c.mp3", false).label).toBe("Audio");
+    expect(greeting(new Date(2026, 0, 1, 9))).toBe("Good morning");
   });
 });
