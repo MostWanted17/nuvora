@@ -102,11 +102,18 @@ Medido depois, com o mesmo método e os mesmos dados:
 | Ecrã de login: transferido | 611 KB | **453 KB** (CSS 28 KB, cache `immutable`) |
 
 O editor continua a colorir as linguagens incluídas (p. ex. Go); as outras abrem
-como texto simples. As propostas 5, 6 e 8 continuam por fazer.
+como texto simples.
+
+**Proposta 5a também aplicada:** o resultado da varredura usada pelos Recentes e
+pelo Acesso rápido fica em cache por utilizador durante 60 s e é invalidado por
+qualquer alteração feita através da NUVORA (carregar, apagar, mover, mudar
+utilizadores ou regras). Alterações feitas directamente no disco aparecem ao fim
+de até 60 s. Ainda não medido sob carga: espera-se que os pedidos repetidos
+deixem de custar ~0,4 s de CPU. As propostas 5b, 6 e 8 continuam por fazer.
 
 ## Melhorias propostas
 
-Ordenadas por relação ganho/esforço. As 1, 2, 3, 4 e 7 já foram aplicadas (ver
+Ordenadas por relação ganho/esforço. As 1, 2, 3, 4, 5a e 7 já foram aplicadas (ver
 acima).
 
 ### 1. Empacotar só os modos de editor necessários — *pequeno esforço, grande ganho*

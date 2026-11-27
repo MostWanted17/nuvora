@@ -337,3 +337,33 @@ func TestPurgeExpiredTrashForAllUsers(t *testing.T) {
 		t.Fatalf("records left: %+v", left)
 	}
 }
+
+func TestRecentUsesCacheUntilSomethingChanges(t *testing.T) {
+	scope, st, token := libSetup(t)
+	libWriteFile(t, filepath.Join(scope, "a.txt"), "a")
+
+	count := func() int {
+		rec := libDo(t, st, token, recentHandler, "", http.MethodGet, "/api/recent")
+		var list []fileSummary
+		if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil {
+			t.Fatalf("decode: %v %s", err, rec.Body.String())
+		}
+		return len(list)
+	}
+	if n := count(); n != 1 {
+		t.Fatalf("want 1 file, got %d", n)
+	}
+
+	// A file written directly on disk is not seen while the cache is valid.
+	libWriteFile(t, filepath.Join(scope, "b.txt"), "b")
+	if n := count(); n != 1 {
+		t.Fatalf("cache not used: got %d files", n)
+	}
+
+	// Any change made through the API invalidates the cache.
+	noop := func(http.ResponseWriter, *http.Request, *data) (int, error) { return http.StatusNoContent, nil }
+	libDo(t, st, token, noop, "", http.MethodPost, "/api/resources/x")
+	if n := count(); n != 2 {
+		t.Fatalf("cache not invalidated after write: got %d files", n)
+	}
+}

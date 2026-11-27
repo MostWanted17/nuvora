@@ -19,6 +19,7 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Respostas JSON da API comprimidas com gzip; CSS/SVG/JSON pré-comprimidos; assets com hash em cache `immutable` de um ano.
 - Listagens só lêem o conteúdo dos ficheiros quando a extensão não decide o tipo (≈1,7× mais pedidos por segundo).
 - Removido o build "legacy" para browsers antigos.
+- Recentes e Acesso rápido guardam a varredura dos ficheiros em cache (60 s, invalidada por qualquer alteração feita na NUVORA).
 - Relatório em `docs/desempenho.md`.
 
 ### Documentação e repositório

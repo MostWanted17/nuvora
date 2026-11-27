@@ -11,6 +11,7 @@ import (
 	"os"
 	gopath "path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -436,10 +437,11 @@ var recentHandler = withUser(func(w http.ResponseWriter, r *http.Request, d *dat
 		limit = min(v, recentMaxLimit)
 	}
 
-	found, err := walkUserFiles(d)
+	cached, err := cachedUserFiles(d)
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}
+	found := slices.Clone(cached)
 
 	sort.Slice(found, func(i, j int) bool { return found[i].mod.After(found[j].mod) })
 	if len(found) > limit {
@@ -477,7 +479,7 @@ var quickAccessHandler = withUser(func(w http.ResponseWriter, r *http.Request, d
 	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 {
 		limit = min(v, 12)
 	}
-	found, err := walkUserFiles(d)
+	found, err := cachedUserFiles(d)
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}

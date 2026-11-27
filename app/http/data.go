@@ -113,6 +113,7 @@ func handle(fn handleFunc, prefix string, store *storage.Storage, server *settin
 			settings: settings,
 			server:   server,
 		})
+		invalidateScanCacheOnWrite(r)
 
 		if status >= 400 || err != nil {
 			clientIP := realip.FromRequest(r)
