@@ -422,6 +422,19 @@
       "errData": "Invalid data. Check the username and password.",
       "errFailed": "Could not create the administrator. Try again.",
       "errNetwork": "No connection to the server. Try again."
+    },
+    "permissions": {
+      "title": "Permissions",
+      "button": "Permissions",
+      "owner": "Owner",
+      "group": "Group",
+      "others": "Others",
+      "read": "Read",
+      "write": "Write",
+      "execute": "Execute",
+      "octal": "Mode",
+      "recursive": "Also apply to everything inside the folder",
+      "apply": "Apply"
     }
   }
 }

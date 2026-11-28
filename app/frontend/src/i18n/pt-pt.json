@@ -422,6 +422,19 @@
       "errData": "Dados inválidos. Verifique o nome e a palavra-passe.",
       "errFailed": "Não foi possível criar o administrador. Tente novamente.",
       "errNetwork": "Sem ligação ao servidor. Tente novamente."
+    },
+    "permissions": {
+      "title": "Permissões",
+      "button": "Permissões",
+      "owner": "Dono",
+      "group": "Grupo",
+      "others": "Outros",
+      "read": "Ler",
+      "write": "Escrever",
+      "execute": "Executar",
+      "octal": "Modo",
+      "recursive": "Aplicar também a tudo o que está dentro da pasta",
+      "apply": "Aplicar"
     }
   }
 }

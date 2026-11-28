@@ -65,6 +65,7 @@ acções ou o botão direito:
 | Adicionar a / Remover de Com estrela | Marca o item como favorito. |
 | Partilhar | Cria uma ligação pública. |
 | Informações | Tamanho, datas, tipo e cálculo de checksums (MD5, SHA-1, SHA-256, SHA-512). |
+| Permissões | Só administradores. Ler, escrever e executar para dono, grupo e outros (como o `chmod`); numa pasta, pode aplicar a tudo o que está dentro. |
 
 As acções que aparecem dependem das permissões que o administrador lhe deu.
 

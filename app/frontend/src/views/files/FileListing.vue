@@ -31,6 +31,12 @@
             show="rename"
           />
           <action
+            v-if="headerButtons.permissions"
+            icon="lock"
+            :label="t('nuvora.permissions.button')"
+            show="permissions"
+          />
+          <action
             v-if="headerButtons.copy"
             id="copy-button"
             icon="content_copy"
@@ -114,6 +120,12 @@
         icon="mode_edit"
         :label="t('buttons.rename')"
         show="rename"
+      />
+      <action
+        v-if="headerButtons.permissions"
+        icon="lock"
+        :label="t('nuvora.permissions.button')"
+        show="permissions"
       />
       <action
         v-if="headerButtons.copy"
@@ -316,6 +328,12 @@
             icon="mode_edit"
             :label="t('buttons.rename')"
             show="rename"
+          />
+          <action
+            v-if="headerButtons.permissions"
+            icon="lock"
+            :label="t('nuvora.permissions.button')"
+            show="permissions"
           />
           <action
             v-if="headerButtons.copy"
@@ -604,6 +622,7 @@ const headerButtons = computed(() => {
     move: fileStore.selectedCount > 0 && authStore.user?.perm.rename,
     copy: fileStore.selectedCount > 0 && authStore.user?.perm.create,
     star: fileStore.selectedCount === 1,
+    permissions: fileStore.selectedCount === 1 && authStore.user?.perm.admin,
   };
 });
 

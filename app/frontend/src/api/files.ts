@@ -248,3 +248,12 @@ export async function usage(url: string, signal: AbortSignal) {
     throw e;
   }
 }
+
+// Changes the Unix permissions of a file or folder (administrators only).
+export async function chmod(url: string, mode: number, recursive = false) {
+  url = removePrefix(url);
+  return fetchURL(`/api/chmod${url}`, {
+    method: "POST",
+    body: JSON.stringify({ mode, recursive }),
+  });
+}

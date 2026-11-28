@@ -17,6 +17,7 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 
 - `compose.servidor.yaml` (opcional): os administradores vêem e alteram todas as pastas do servidor em `/servidor`; os outros utilizadores não lhe têm acesso (`--adminOnlyDir`). Ver `docs/acesso-servidor.md`.
 - Apagar para o Lixo e restaurar funcionam entre discos diferentes (copia e apaga quando não é possível mover).
+- **Permissões** (só administradores): mudar leitura, escrita e execução de ficheiros e pastas, como o `chmod`, também para tudo o que está dentro de uma pasta (`POST /api/chmod/...`).
 
 ### Desempenho
 
@@ -45,6 +46,7 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 
 ### Interface
 
+- Pesquisa do cabeçalho: uma só caixa, centrada; os resultados abrem por baixo e a página já não salta ao abrir.
 - Novo design segundo o design system NUVORA: barra lateral em altura total com acções "Carregar ficheiros" e "Nova pasta", cabeçalho de página com saudação, caminho e contagem de itens, tabela de ficheiros em cartão com colunas Nome, Modificado, Tamanho e Tipo, e ícones coloridos por tipo de ficheiro.
 - Tipos de letra Mulish, Radio Canada Big e Red Hat Mono servidos localmente; ícones Lucide.
 - Formatos europeus: `2,4 MB`, `Hoje, 14:32`, `24 nov 2026`.
