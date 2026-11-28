@@ -1,10 +1,14 @@
 /* NUVORA Phase 6 — Administration and settings visual layer */
 :root {
-  --nuvora-admin-surface: var(--nuvora-surface, #ffffff);
-  --nuvora-admin-bg: var(--nuvora-background, #f8fafc);
-  --nuvora-admin-border: var(--nuvora-border, #e5e7eb);
-  --nuvora-admin-primary: var(--nuvora-primary, #004ac6);
-  --nuvora-admin-muted: #64748b;
+  /* Theme tokens from nuvora-theme.css, so light and dark both follow it. */
+  --nuvora-admin-surface: var(--nv-surface);
+  --nuvora-admin-bg: var(--nv-canvas);
+  --nuvora-admin-subtle: var(--nv-surface-container);
+  --nuvora-admin-border: var(--nv-border);
+  --nuvora-admin-primary: var(--nv-primary);
+  --nuvora-admin-muted: var(--nv-muted);
+  --nuvora-admin-text: var(--nv-text);
+  --nuvora-admin-hover: color-mix(in srgb, var(--nv-primary) 10%, transparent);
 }
 
 /* Settings workspace */
@@ -51,8 +55,8 @@
   transition: background .18s ease, color .18s ease;
 }
 
-#nav ul li:hover { background: #eff6ff; color: var(--nuvora-admin-primary); }
-#nav ul li.active { background: #eaf1ff; color: var(--nuvora-admin-primary); }
+#nav ul li:hover { background: var(--nuvora-admin-hover); color: var(--nuvora-admin-primary); }
+#nav ul li.active { background: color-mix(in srgb, var(--nv-primary) 16%, transparent); color: var(--nuvora-admin-primary); }
 
 /* Admin cards and forms */
 .dashboard:has(#nav) > .card,
@@ -75,7 +79,7 @@
 
 .dashboard:has(#nav) .card-title h2 {
   margin: 0;
-  color: var(--nuvora-text, #1f2937);
+  color: var(--nuvora-admin-text);
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -88,20 +92,20 @@
   gap: .65rem;
   padding: 1rem 1.4rem;
   border-top: 1px solid var(--nuvora-admin-border);
-  background: color-mix(in srgb, var(--nuvora-admin-bg) 65%, transparent);
+  background: var(--nuvora-admin-subtle);
 }
 
 .dashboard:has(#nav) .card-content h3 {
   margin: 1.5rem 0 .75rem;
   padding-bottom: .55rem;
   border-bottom: 1px solid var(--nuvora-admin-border);
-  color: var(--nuvora-text, #1f2937);
+  color: var(--nuvora-admin-text);
   font-size: .95rem;
   font-weight: 700;
 }
 
 .dashboard:has(#nav) .card-content p { margin: .8rem 0; }
-.dashboard:has(#nav) .card-content label { color: var(--nuvora-text, #1f2937); font-weight: 600; }
+.dashboard:has(#nav) .card-content label { color: var(--nuvora-admin-text); font-weight: 600; }
 .dashboard:has(#nav) .card-content .small { color: var(--nuvora-admin-muted); }
 .dashboard:has(#nav) .input,
 .dashboard:has(#nav) input:not([type="checkbox"]):not([type="radio"]),
@@ -119,7 +123,7 @@
 }
 .dashboard:has(#nav) table th {
   padding: .85rem 1rem;
-  background: var(--nuvora-admin-bg);
+  background: var(--nuvora-admin-subtle);
   color: var(--nuvora-admin-muted);
   font-size: .76rem;
   font-weight: 700;
@@ -130,9 +134,9 @@
 .dashboard:has(#nav) table td {
   padding: .95rem 1rem;
   border-top: 1px solid var(--nuvora-admin-border);
-  color: var(--nuvora-text, #1f2937);
+  color: var(--nuvora-admin-text);
 }
-.dashboard:has(#nav) table tr:hover td { background: #f8fbff; }
+.dashboard:has(#nav) table tr:hover td { background: var(--nuvora-admin-hover); }
 .dashboard:has(#nav) table .material-icons { vertical-align: middle; }
 .dashboard:has(#nav) table a { color: var(--nuvora-admin-primary); }
 
@@ -164,29 +168,13 @@
   .dashboard:has(#nav) table { min-width: 560px; }
 }
 
-/* Dark theme — retain contrast with the application's theme attributes */
-html.dark .dashboard:has(#nav),
-html[data-theme="dark"] .dashboard:has(#nav) { background: #0f172a; }
-html.dark #nav .wrapper,
-html[data-theme="dark"] #nav .wrapper,
-html.dark .dashboard:has(#nav) .card,
-html[data-theme="dark"] .dashboard:has(#nav) .card,
-html.dark .dashboard:has(#nav) .rules > div,
-html[data-theme="dark"] .dashboard:has(#nav) .rules > div {
-  background: #172033;
-  border-color: #334155;
+/* Primary buttons: text colour that contrasts with the primary colour in
+   both themes (the dark primary is a light blue). */
+.dashboard:has(#nav) .button:not(.button--flat):not(.button--red) {
+  background: var(--nuvora-admin-primary);
+  color: var(--nv-on-primary);
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 9px;
+  font-weight: 600;
 }
-html.dark #nav ul li,
-html[data-theme="dark"] #nav ul li { color: #cbd5e1; }
-html.dark #nav ul li.active,
-html[data-theme="dark"] #nav ul li.active { background: #1e3a8a; color: #dbeafe; }
-html.dark .dashboard:has(#nav) .card-title,
-html.dark .dashboard:has(#nav) .card-action,
-html.dark .dashboard:has(#nav) table td,
-html[data-theme="dark"] .dashboard:has(#nav) .card-title,
-html[data-theme="dark"] .dashboard:has(#nav) .card-action,
-html[data-theme="dark"] .dashboard:has(#nav) table td { border-color: #334155; }
-html.dark .dashboard:has(#nav) table th,
-html[data-theme="dark"] .dashboard:has(#nav) table th { background: #111827; color: #94a3b8; }
-html.dark .dashboard:has(#nav) table tr:hover td,
-html[data-theme="dark"] .dashboard:has(#nav) table tr:hover td { background: #1e293b; }
