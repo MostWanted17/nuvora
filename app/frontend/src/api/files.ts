@@ -257,3 +257,26 @@ export async function chmod(url: string, mode: number, recursive = false) {
     body: JSON.stringify({ mode, recursive }),
   });
 }
+
+// Size of a folder that the listing could not give (-1): measured on the
+// server, at most two at a time so a big listing does not flood it.
+const dirSizeQueue: Array<() => void> = [];
+let dirSizeRunning = 0;
+
+export async function dirSize(
+  url: string,
+  signal?: AbortSignal
+): Promise<{ size: number; complete: boolean }> {
+  if (dirSizeRunning >= 2) {
+    await new Promise<void>((resolve) => dirSizeQueue.push(resolve));
+  }
+  dirSizeRunning++;
+  try {
+    signal?.throwIfAborted();
+    const res = await fetchURL(`/api/dirsize${removePrefix(url)}`, { signal });
+    return (await res.json()) as { size: number; complete: boolean };
+  } finally {
+    dirSizeRunning--;
+    dirSizeQueue.shift()?.();
+  }
+}

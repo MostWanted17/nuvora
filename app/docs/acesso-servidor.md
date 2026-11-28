@@ -52,6 +52,9 @@ Retire `compose.servidor.yaml` (ou a linha `COMPOSE_FILE`) e volte a correr
   milhões de ficheiros do sistema). A **pesquisa** dentro de `servidor/...`
   funciona, lendo o disco directamente (mais lenta); `proc`, `sys`, `dev` e
   `run` são ignoradas. A pesquisa a partir da raiz não entra em `servidor`.
+- **Tamanho das pastas** em `/servidor`: calculado ao abrir a pasta, duas
+  pastas de cada vez, até 20 segundos cada; o resultado é guardado durante 10
+  minutos. Se o tempo acabar, aparece "> X" (pelo menos X).
 - Ficheiros criados pela NUVORA neste modo ficam com dono **root** (também em
   `./dados`). Se mais tarde desligar o modo, a NUVORA (UID 1000) pode não os
   conseguir alterar; corrija com `sudo chown -R 1000:1000 dados`.

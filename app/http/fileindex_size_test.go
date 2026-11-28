@@ -29,3 +29,24 @@ func TestListingShowsFolderSizes(t *testing.T) {
 		t.Fatalf("sizes = %v", got)
 	}
 }
+
+func TestDirSizeEndpoint(t *testing.T) {
+	scope, st, token := libSetup(t)
+	libWriteFile(t, filepath.Join(scope, "pasta", "a.txt"), "12345")
+	libWriteFile(t, filepath.Join(scope, "pasta", "sub", "b.txt"), "123")
+
+	rec := libDo(t, st, token, dirSizeHandler, "/api/dirsize", http.MethodGet, "/api/dirsize/pasta")
+	var res struct {
+		Size     int64
+		Complete bool
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil {
+		t.Fatalf("decode: %v %s", err, rec.Body.String())
+	}
+	if res.Size != 8 || !res.Complete {
+		t.Fatalf("got %+v", res)
+	}
+	if rec := libDo(t, st, token, dirSizeHandler, "/api/dirsize", http.MethodGet, "/api/dirsize/falta"); rec.Code != http.StatusNotFound {
+		t.Fatalf("missing folder: %d", rec.Code)
+	}
+}

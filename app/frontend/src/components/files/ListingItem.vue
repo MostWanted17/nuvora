@@ -40,7 +40,13 @@
         <time :datetime="modified" :title="modified">{{ humanTime() }}</time>
       </p>
 
-      <p v-if="isDir && size < 0" class="size" data-order="-1">&mdash;</p>
+      <p
+        v-if="isDir && (size < 0 || readOnly)"
+        class="size"
+        :data-order="measured?.size ?? -1"
+      >
+        {{ measuredLabel }}
+      </p>
       <p v-else class="size" :data-order="size">{{ humanSize() }}</p>
 
       <p class="kind">{{ kind.label }}</p>
@@ -69,7 +75,7 @@ import {
 } from "lucide-vue-next";
 import { files as api } from "@/api";
 import * as upload from "@/utils/upload";
-import { computed, inject, ref } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import i18n from "@/i18n";
 
@@ -171,6 +177,26 @@ const humanSize = () => {
 };
 
 const humanTime = () => formatDate(props.modified);
+
+// Folders the listing could not measure (outside the file index) come with
+// size -1: ask the server for them once the item is on screen.
+const measured = ref<{ size: number; complete: boolean } | null>(null);
+const measuring = new AbortController();
+onMounted(async () => {
+  if (!props.isDir || props.size >= 0 || props.readOnly) return;
+  try {
+    measured.value = await api.dirSize(props.url, measuring.signal);
+  } catch {
+    // Unknown size stays as a dash.
+  }
+});
+onBeforeUnmount(() => measuring.abort());
+
+const measuredLabel = computed(() => {
+  if (!measured.value) return "—";
+  const size = formatSize(measured.value.size);
+  return measured.value.complete ? size : `> ${size}`;
+});
 
 const dragStart = () => {
   if (fileStore.selectedCount === 0) {
