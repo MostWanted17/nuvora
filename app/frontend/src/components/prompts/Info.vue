@@ -125,7 +125,8 @@ export default {
       let sum = 0;
 
       for (const selected of this.selected) {
-        sum += this.req.items[selected].size;
+        // Folders whose size is unknown come as -1.
+        sum += Math.max(0, this.req.items[selected].size);
       }
 
       return filesize(sum);

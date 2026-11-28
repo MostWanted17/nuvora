@@ -46,6 +46,7 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 
 ### Interface
 
+- A coluna Tamanho mostra o tamanho total de cada pasta (calculado a partir do índice de ficheiros, sem ler o disco); em `/servidor` continua "—".
 - Pesquisa do cabeçalho: uma só caixa, centrada; os resultados abrem por baixo e a página já não salta ao abrir.
 - Novo design segundo o design system NUVORA: barra lateral em altura total com acções "Carregar ficheiros" e "Nova pasta", cabeçalho de página com saudação, caminho e contagem de itens, tabela de ficheiros em cartão com colunas Nome, Modificado, Tamanho e Tipo, e ícones coloridos por tipo de ficheiro.
 - Tipos de letra Mulish, Radio Canada Big e Red Hat Mono servidos localmente; ícones Lucide.

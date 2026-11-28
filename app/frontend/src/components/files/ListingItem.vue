@@ -40,7 +40,7 @@
         <time :datetime="modified" :title="modified">{{ humanTime() }}</time>
       </p>
 
-      <p v-if="isDir" class="size" data-order="-1">&mdash;</p>
+      <p v-if="isDir && size < 0" class="size" data-order="-1">&mdash;</p>
       <p v-else class="size" :data-order="size">{{ humanSize() }}</p>
 
       <p class="kind">{{ kind.label }}</p>

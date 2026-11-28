@@ -87,3 +87,46 @@ func reportFileChanges(r *http.Request, prefix string, d *data) {
 		}
 	}
 }
+
+// fillFolderSizes sets the size of each folder in a listing to the total size
+// of the files inside it, taken from the index. Folders outside the index (the
+// admin-only directory) or an index that was cut short get -1, which the
+// interface shows as unknown, instead of the meaningless size of the directory
+// entry itself.
+func fillFolderSizes(d *data, listing *files.Listing) {
+	if listing == nil {
+		return
+	}
+	hasDirs := false
+	for _, it := range listing.Items {
+		if it.IsDir {
+			hasDirs = true
+			break
+		}
+	}
+	if !hasDirs {
+		return
+	}
+	snap, err := userIndex(d)
+	if err != nil || snap.Truncated {
+		snap = nil
+	}
+	checkRules := len(d.settings.Rules) > 0 || len(d.user.Rules) > 0
+	for _, it := range listing.Items {
+		if !it.IsDir {
+			continue
+		}
+		if snap == nil || notIndexed(d, it.Path) {
+			it.Size = -1
+			continue
+		}
+		var total int64
+		for _, e := range snap.Under(it.Path) {
+			if e.Dir || (checkRules && !d.Check(e.Path)) {
+				continue
+			}
+			total += e.Size
+		}
+		it.Size = total
+	}
+}
