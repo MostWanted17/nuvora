@@ -195,6 +195,8 @@ main {
 .nuvora-header .action { color: var(--nv-muted); border-radius: 9px; }
 .nuvora-header .action:hover { color: var(--nv-primary); background: rgba(0, 74, 198, 0.07); }
 .nuvora-header #search { max-width: 430px; }
+.nuvora-header #search:not(.active) { height: 40px; align-self: center; }
+.nuvora-header #search input:focus, .nuvora-header #search input:focus-visible { outline: none; border: 0; box-shadow: none; }
 .nuvora-header #search #input { border: 1px solid var(--nv-border); border-radius: 9px; background: var(--nv-canvas); }
 .nuvora-header #search #input:focus-within { border-color: var(--nv-primary); box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1); }
 .nuvora-header title { color: var(--nv-text); font-family: var(--nv-font-display); font-weight: 750; }
@@ -233,4 +235,42 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .nuvora-sidebar, .nuvora-sidebar .nuvora-nav-item { transition: none; }
+}
+
+/* Pesquisa: reservar sempre o espaço da barra de scroll, para a página não
+   saltar quando a pesquisa bloqueia o scroll do body. */
+html { scrollbar-gutter: stable; }
+
+/* Computador: a pesquisa activa fica no lugar e os resultados abrem por baixo. */
+@media (min-width: 737px) {
+  .nuvora-header #search.active {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    max-width: 430px;
+    height: 40px;
+    align-self: center;
+    z-index: 1002;
+  }
+  .nuvora-header #search.active #input {
+    height: 100%;
+    border-radius: 9px;
+    border-color: var(--nv-primary);
+    box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1);
+  }
+  .nuvora-header #search.active > div { border-radius: 9px !important; }
+  .nuvora-header #search.active #result {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(560px, calc(100vw - var(--nv-sidebar-width) - 48px));
+    height: auto;
+    max-height: min(70vh, 560px);
+    padding: 14px;
+    background: var(--nv-surface, var(--surfacePrimary));
+    border: 1px solid var(--nv-border);
+    border-radius: 12px;
+    box-shadow: var(--nv-shadow-floating, 0 12px 32px rgba(15, 23, 42, 0.18));
+  }
 }
