@@ -9,3 +9,5 @@ node_modules
 **/node_modules
 .git
 *.db
+dados
+.env
