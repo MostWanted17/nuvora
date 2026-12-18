@@ -435,6 +435,35 @@
       "octal": "Modo",
       "recursive": "Aplicar também a tudo o que está dentro da pasta",
       "apply": "Aplicar"
+    },
+    "twoFactor": {
+      "title": "Verificação em dois passos",
+      "intro": "Além da palavra-passe, o início de sessão passa a pedir um código gerado no seu telemóvel.",
+      "on": "Activa. Códigos de recuperação por usar: {n}.",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "next": "Continuar",
+      "scan": "Leia este código QR com uma aplicação de autenticação e escreva o código de 6 dígitos que ela mostra.",
+      "manual": "Não consegue ler o QR? Introduza esta chave na aplicação:",
+      "code": "Código de 6 dígitos",
+      "recoveryCode": "Código de recuperação",
+      "codeOrRecovery": "Código da aplicação ou de recuperação",
+      "saveCodes": "Guarde estes códigos de recuperação",
+      "saveCodesHint": "São mostrados só desta vez. Cada um permite entrar uma vez se perder o telemóvel. Guarde-os fora deste servidor.",
+      "copy": "Copiar códigos",
+      "copied": "Códigos copiados",
+      "saved": "Já os guardei",
+      "enabled": "Verificação em dois passos activada. As outras sessões foram terminadas.",
+      "disabled": "Verificação em dois passos desactivada.",
+      "wrongPassword": "Palavra-passe errada",
+      "wrongCode": "Código errado ou já usado",
+      "wrongPasswordOrCode": "Palavra-passe ou código errado",
+      "expired": "O pedido expirou. Comece de novo.",
+      "loginHint": "Escreva o código da sua aplicação de autenticação",
+      "loginRecoveryHint": "Escreva um dos seus códigos de recuperação",
+      "useRecovery": "Usar um código de recuperação",
+      "useApp": "Usar o código da aplicação",
+      "back": "Voltar"
     }
   }
 }

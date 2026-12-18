@@ -129,6 +129,10 @@ var userDeleteHandler = withSelfOrAdmin(func(_ http.ResponseWriter, r *http.Requ
 		return errToStatus(err), err
 	}
 
+	if err := d.store.TwoFactor.Remove(d.raw.(uint)); err != nil {
+		log.Printf("WARNING: could not remove the second factor of deleted user %d: %v", d.raw.(uint), err)
+	}
+
 	return http.StatusOK, nil
 })
 

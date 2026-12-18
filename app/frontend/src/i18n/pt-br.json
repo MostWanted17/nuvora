@@ -432,6 +432,35 @@
       "octal": "Modo",
       "recursive": "Aplicar também a tudo o que está dentro da pasta",
       "apply": "Aplicar"
+    },
+    "twoFactor": {
+      "title": "Verificação em duas etapas",
+      "intro": "Além da senha, o login passa a pedir um código gerado no seu celular.",
+      "on": "Ativada. Códigos de recuperação não usados: {n}.",
+      "enable": "Ativar",
+      "disable": "Desativar",
+      "next": "Continuar",
+      "scan": "Leia este código QR com um aplicativo autenticador e digite o código de 6 dígitos que ele mostra.",
+      "manual": "Não consegue ler o QR? Digite esta chave no aplicativo:",
+      "code": "Código de 6 dígitos",
+      "recoveryCode": "Código de recuperação",
+      "codeOrRecovery": "Código do aplicativo ou de recuperação",
+      "saveCodes": "Guarde estes códigos de recuperação",
+      "saveCodesHint": "Eles são mostrados só desta vez. Cada um permite entrar uma vez se você perder o celular. Guarde-os fora deste servidor.",
+      "copy": "Copiar códigos",
+      "copied": "Códigos copiados",
+      "saved": "Já guardei",
+      "enabled": "Verificação em duas etapas ativada. As outras sessões foram encerradas.",
+      "disabled": "Verificação em duas etapas desativada.",
+      "wrongPassword": "Senha incorreta",
+      "wrongCode": "Código incorreto ou já usado",
+      "wrongPasswordOrCode": "Senha ou código incorreto",
+      "expired": "O pedido expirou. Comece de novo.",
+      "loginHint": "Digite o código do seu aplicativo autenticador",
+      "loginRecoveryHint": "Digite um dos seus códigos de recuperação",
+      "useRecovery": "Usar um código de recuperação",
+      "useApp": "Usar o código do aplicativo",
+      "back": "Voltar"
     }
   }
 }

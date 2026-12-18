@@ -11,6 +11,7 @@ Primeira versão com a marca NUVORA, derivada do projecto open source descrito e
 - Compilação com Go 1.26.
 - Teste de segurança interno e registo de riscos em `docs/riscos.md`.
 - **Limite de tentativas de login:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas), resposta 429 e mensagem na interface.
+- **Verificação em dois passos** (TOTP) opcional por utilizador, com códigos de recuperação de uso único. `nuvora users 2fa-reset` desactiva-a a quem perdeu o acesso. Ver `docs/autenticacao.md`.
 - `NUVORA_DATA_DIR` para escolher a pasta de ficheiros no `compose.yaml`; os scripts de cópia de segurança respeitam-na.
 
 ### Acesso ao servidor

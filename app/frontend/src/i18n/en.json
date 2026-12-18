@@ -435,6 +435,35 @@
       "octal": "Mode",
       "recursive": "Also apply to everything inside the folder",
       "apply": "Apply"
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "intro": "Besides your password, signing in will ask for a code generated on your phone.",
+      "on": "On. Unused recovery codes: {n}.",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "next": "Continue",
+      "scan": "Scan this QR code with an authenticator app and type the 6-digit code it shows.",
+      "manual": "Can't scan the QR code? Enter this key in the app:",
+      "code": "6-digit code",
+      "recoveryCode": "Recovery code",
+      "codeOrRecovery": "App code or recovery code",
+      "saveCodes": "Save these recovery codes",
+      "saveCodesHint": "They are only shown once. Each one lets you sign in once if you lose your phone. Keep them outside this server.",
+      "copy": "Copy codes",
+      "copied": "Codes copied",
+      "saved": "I have saved them",
+      "enabled": "Two-step verification is on. Your other sessions were signed out.",
+      "disabled": "Two-step verification is off.",
+      "wrongPassword": "Wrong password",
+      "wrongCode": "Wrong or already used code",
+      "wrongPasswordOrCode": "Wrong password or code",
+      "expired": "The request has expired. Start again.",
+      "loginHint": "Type the code from your authenticator app",
+      "loginRecoveryHint": "Type one of your recovery codes",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use the app code",
+      "back": "Back"
     }
   }
 }

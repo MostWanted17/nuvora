@@ -48,12 +48,17 @@ export async function validateLogin() {
   }
 }
 
+// Corpo da resposta 401 ao início de sessão quando a palavra-passe está certa
+// e falta o código da verificação em dois passos.
+export const OTP_REQUIRED = "otp_required";
+
 export async function login(
   username: string,
   password: string,
-  recaptcha: string
+  recaptcha: string,
+  otp = ""
 ) {
-  const data = { username, password, recaptcha };
+  const data = { username, password, recaptcha, otp };
 
   const res = await fetch(`${baseURL}/api/login`, {
     method: "POST",

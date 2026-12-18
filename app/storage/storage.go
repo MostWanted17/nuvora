@@ -6,6 +6,7 @@ import (
 	"nuvora/sessions"
 	"nuvora/settings"
 	"nuvora/share"
+	"nuvora/twofactor"
 	"nuvora/users"
 )
 
@@ -18,4 +19,6 @@ type Storage struct {
 	Settings *settings.Storage
 	Library  library.Store
 	Sessions sessions.Store
+	// TwoFactor holds the second login factor of each user.
+	TwoFactor *twofactor.Storage
 }

@@ -6,5 +6,16 @@ import * as pub from "./pub";
 import search from "./search";
 import commands from "./commands";
 import * as library from "./library";
+import * as twoFactor from "./twofactor";
 
-export { files, share, users, settings, pub, commands, search, library };
+export {
+  files,
+  share,
+  users,
+  settings,
+  pub,
+  commands,
+  search,
+  library,
+  twoFactor,
+};

@@ -98,6 +98,16 @@
         </div>
       </form>
     </div>
+
+    <div
+      v-if="
+        authMethod === 'json' &&
+        (!authStore.user?.lockPassword || authStore.user?.perm.admin)
+      "
+      class="column"
+    >
+      <two-factor />
+    </div>
   </div>
 </template>
 
@@ -107,6 +117,7 @@ import { useLayoutStore } from "@/stores/layout";
 import { users as api } from "@/api";
 import AceEditorTheme from "@/components/settings/AceEditorTheme.vue";
 import Languages from "@/components/settings/Languages.vue";
+import TwoFactor from "@/components/settings/TwoFactor.vue";
 import { computed, inject, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { authMethod, noAuth } from "@/utils/constants";

@@ -7,6 +7,7 @@ import (
 	"nuvora/settings"
 	"nuvora/share"
 	"nuvora/storage"
+	"nuvora/twofactor"
 	"nuvora/users"
 )
 
@@ -23,11 +24,12 @@ func NewStorage(db *storm.DB) (*storage.Storage, error) {
 	}
 
 	return &storage.Storage{
-		Auth:     authStore,
-		Users:    userStore,
-		Share:    shareStore,
-		Settings: settingsStore,
-		Library:  libraryBackend{db: db},
-		Sessions: sessionsBackend{db: db},
+		Auth:      authStore,
+		Users:     userStore,
+		Share:     shareStore,
+		Settings:  settingsStore,
+		Library:   libraryBackend{db: db},
+		Sessions:  sessionsBackend{db: db},
+		TwoFactor: twofactor.NewStorage(twoFactorBackend{db: db}),
 	}, nil
 }

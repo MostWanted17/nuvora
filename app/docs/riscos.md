@@ -52,7 +52,7 @@ defeitos visuais no ecrã de configuração.
 | R1 | Força bruta no login | Baixa | Alto | **Mitigado:** bloqueio progressivo por utilizador (5 falhas) e por IP (20 falhas); mínimo de 12 caracteres e palavras-passe comuns recusadas | fail2ban para bloqueio persistente de IPs |
 | R1b | Um atacante pode bloquear temporariamente a conta de alguém falhando de propósito | Média | Baixo | Bloqueio por utilizador limitado a 15 min | Aceitável; SSO/VPN à frente se for um problema |
 | R1c | Com a porta exposta sem proxy, o IP vem de `X-Forwarded-For` e pode ser falsificado, anulando o limite por IP | Média | Baixo | O limite por utilizador mantém-se | Usar sempre o proxy (o Caddy incluído substitui o cabeçalho) |
-| R2 | Sem autenticação de dois factores | Média | Alto | Palavras-passe longas, sessões de 2 h revogáveis | MFA no proxy (SSO/IdP) se a NUVORA for acessível da Internet |
+| R2 | A verificação em dois passos é opcional: uma conta sem ela depende só da palavra-passe | Média | Alto | TOTP com códigos de recuperação, por utilizador; palavras-passe longas, sessões de 2 h revogáveis | Activar em todas as contas de administrador |
 | R3 | O código de configuração inicial aparece nos registos | Baixa | Alto | Uso único, ~59 bits, só válido sem utilizadores | Concluir a configuração logo após instalar; restringir acesso aos registos |
 | R4 | Ficheiros HTML de utilizadores abertos na mesma origem | Baixa | Médio | CSP `script-src 'none'` e `nosniff` | Aceitável; não desactivar a CSP |
 | R5 | Token JWT guardado em `localStorage` (exposto se houver XSS) | Baixa | Alto | CSP restritiva, sessões curtas, revogação | Manter dependências actualizadas |

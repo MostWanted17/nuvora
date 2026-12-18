@@ -62,6 +62,11 @@ func NewHandler(
 	api.Handle("/setup", monkey(setupGetHandler, "")).Methods("GET")
 	api.Handle("/setup", monkey(setupPostHandler(tokenExpirationTime), "")).Methods("POST")
 
+	api.Handle("/2fa", monkey(twoFactorGetHandler, "")).Methods("GET")
+	api.Handle("/2fa/setup", monkey(twoFactorSetupHandler, "")).Methods("POST")
+	api.Handle("/2fa/enable", monkey(twoFactorEnableHandler(tokenExpirationTime), "")).Methods("POST")
+	api.Handle("/2fa/disable", monkey(twoFactorDisableHandler, "")).Methods("POST")
+
 	users := api.PathPrefix("/users").Subrouter()
 	users.Handle("", monkey(usersGetHandler, "")).Methods("GET")
 	users.Handle("", monkey(userPostHandler, "")).Methods("POST")

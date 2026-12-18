@@ -452,6 +452,7 @@ main {
   margin-bottom: 12px;
   border-radius: var(--nv-radius);
 }
+#login form > p.login-link,
 #login form > p:last-child {
   margin-top: 16px;
   color: var(--nv-primary);

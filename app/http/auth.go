@@ -185,7 +185,7 @@ func loginHandler(tokenExpireTime time.Duration) handleFunc {
 	return func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
 		// Lê o corpo uma vez para saber o nome de utilizador (limite de
 		// tentativas) e devolve-o intacto ao método de autenticação.
-		var username string
+		var username, otp string
 		if r.Body != nil {
 			raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxAuthBodySize))
 			if err != nil {
@@ -193,9 +193,10 @@ func loginHandler(tokenExpireTime time.Duration) handleFunc {
 			}
 			var cred struct {
 				Username string `json:"username"`
+				OTP      string `json:"otp"`
 			}
 			_ = json.Unmarshal(raw, &cred)
-			username = cred.Username
+			username, otp = cred.Username, cred.OTP
 			r.Body = io.NopCloser(bytes.NewReader(raw))
 		}
 
@@ -221,6 +222,33 @@ func loginHandler(tokenExpireTime time.Duration) handleFunc {
 			return http.StatusForbidden, nil
 		case err != nil:
 			return http.StatusInternalServerError, err
+		}
+
+		if twoFactorApplies(d) {
+			enabled, _, err := d.store.TwoFactor.Status(user.ID)
+			if err != nil {
+				return http.StatusInternalServerError, err
+			}
+			if enabled && strings.TrimSpace(otp) == "" {
+				// The failure count is not cleared here: whoever has the
+				// password could otherwise reset it between code guesses.
+				w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+				w.WriteHeader(http.StatusUnauthorized)
+				_, err := w.Write([]byte(otpRequired))
+				return 0, err
+			}
+			if enabled {
+				ok, err := d.store.TwoFactor.Verify(user.ID, otp, now)
+				if err != nil {
+					return http.StatusInternalServerError, err
+				}
+				if !ok {
+					loginUserLimiter.fail(userKey, now)
+					loginIPLimiter.fail(ipKey, now)
+					log.Printf("Código de verificação errado para %q de %s", username, ipKey)
+					return http.StatusForbidden, nil
+				}
+			}
 		}
 
 		loginUserLimiter.success(userKey)
@@ -329,10 +357,10 @@ func newTokenID() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.User, tokenExpirationTime time.Duration) (int, error) {
+func issueToken(d *data, user *users.User, tokenExpirationTime time.Duration, issuedAt time.Time) (string, error) {
 	tokenID, err := newTokenID()
 	if err != nil {
-		return http.StatusInternalServerError, err
+		return "", err
 	}
 	claims := &authToken{
 		User: userInfo{
@@ -351,14 +379,18 @@ func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.Use
 		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			ID:        tokenID,
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(tokenExpirationTime)),
+			IssuedAt:  jwt.NewNumericDate(issuedAt),
+			ExpiresAt: jwt.NewNumericDate(issuedAt.Add(tokenExpirationTime)),
 			Issuer:    "NUVORA",
 		},
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	signed, err := token.SignedString(d.settings.Key)
+	return token.SignedString(d.settings.Key)
+}
+
+func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.User, tokenExpirationTime time.Duration) (int, error) {
+	signed, err := issueToken(d, user, tokenExpirationTime, time.Now())
 	if err != nil {
 		return http.StatusInternalServerError, err
 	}
